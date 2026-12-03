@@ -133,7 +133,7 @@ Both run in CI on every push/PR (`.github/workflows/validate.yml`).
 ## Building the docs site locally
 
 ```bash
-npm ci
+npm ci               # mystmd needs Node 22+
 npm run docs:serve   # live preview at http://localhost:3000
 npm run docs         # static build into docs/_build/html, as CI does
 ```
