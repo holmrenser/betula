@@ -18,7 +18,8 @@ derives everything else from it:
 - **[Schemas](schemas.md)**: one per shape, built from shared primitives such as identifiers and
   IUPAC sequence alphabets.
 - **Conformance fixtures**: valid and invalid example documents for each schema. Any
-  implementation must accept and reject exactly the same ones.
+  implementation must accept and reject exactly the same ones. A few rules go beyond what JSON
+  Schema can express, so passing the schema alone isn't enough; see [Conformance](#conformance).
 - **Language bindings**: generated types with validating parsers, tested against every fixture.
   See [Getting started](getting-started.md).
 

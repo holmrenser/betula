@@ -56,6 +56,12 @@ def main() -> int:
             if not errors:
                 failures.append(f"{invalid_path}: expected INVALID, but it validated")
 
+        # Broken only by rules JSON Schema can't express: the schema accepts, the bindings reject.
+        for rules_path in sorted((example_dir / "invalid-rules").glob("*.json")):
+            errors = list(validator.iter_errors(json.loads(rules_path.read_text())))
+            if errors:
+                failures.append(f"{rules_path}: expected schema-valid, got errors: {errors[0].message}")
+
     if failures:
         print(f"FAILED ({len(failures)}):")
         for failure in failures:

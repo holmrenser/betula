@@ -49,7 +49,7 @@ fn fixtures() {
         let name = schema_path.strip_prefix(&schema_dir).unwrap().to_string_lossy().replace('\\', "/");
         let name = name.trim_end_matches(".schema.json");
 
-        for (kind, should_pass) in [("valid", true), ("invalid", false)] {
+        for (kind, should_pass) in [("valid", true), ("invalid", false), ("invalid-rules", false)] {
             for path in json_files(&repo.join("examples").join(name).join(kind)) {
                 count += 1;
                 let original: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();

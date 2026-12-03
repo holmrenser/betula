@@ -160,10 +160,16 @@ def schema_page(name: str, schema: dict, linker: Linker) -> tuple[Path, str]:
                 lines += [md(def_schema["description"]), ""]
             lines += type_body(def_schema, name, linker)
 
-    for kind, heading in (("valid", "Valid examples"), ("invalid", "Invalid examples")):
+    for kind, heading in (
+        ("valid", "Valid examples"),
+        ("invalid", "Invalid examples"),
+        ("invalid-rules", "Invalid by rule"),
+    ):
         files = sorted((EXAMPLES_DIR / name / kind).glob("*.json"))
         if files:
             lines += ["", f"## {heading}"]
+            if kind == "invalid-rules":
+                lines += ["", "Accepted by the schema but not conforming: these break a [rule](#conformance) JSON Schema can't express."]
             for f in files:
                 lines += [""] + include(f, page)
 

@@ -5,12 +5,14 @@
 Parse with `parse_json` / `parse` rather than calling `model_validate*`
 directly: they validate in Pydantic's strict mode, which is what makes these
 models agree with the JSON Schema. Lax mode would coerce, e.g., the string
-"1" into an int where the schema requires a JSON integer.
+"1" into an int where the schema requires a JSON integer. They also enforce
+the rules JSON Schema can't express.
 """
 
-from typing import Any, TypeVar
+from typing import Any, LiteralString, TypeVar
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, RootModel, ValidationError
+from pydantic_core import InitErrorDetails, PydanticCustomError
 
 from betula_schema.models import (
     Alignment,
@@ -43,6 +45,41 @@ __version__ = "0.6.0"
 M = TypeVar("M", bound=BaseModel)
 
 
+def _check(model: M) -> M:
+    """Enforce `start <= end` on Annotation and Location, which JSON Schema can't express.
+
+    Raises the same `ValidationError` the generated models do.
+    """
+    errors: list[InitErrorDetails] = []
+
+    def add(loc: tuple[str | int, ...], value: Any, kind: LiteralString, message: LiteralString) -> None:
+        errors.append(InitErrorDetails(type=PydanticCustomError(kind, message), loc=loc, input=value))
+
+    def walk(node: Any, loc: tuple[str | int, ...]) -> None:
+        if isinstance(node, list):
+            for i, item in enumerate(node):
+                walk(item, (*loc, i))
+        elif isinstance(node, RootModel):
+            walk(node.root, loc)
+        elif isinstance(node, BaseModel):
+            for name in type(node).model_fields:
+                value = getattr(node, name)
+                if value is not None:
+                    walk(value, (*loc, name))
+            if isinstance(node, (Annotation, Location)) and node.start > node.end:
+                add(
+                    (*loc, "end"),
+                    node.end,
+                    "interval_order",
+                    "end must be >= start; intervals are 1-based inclusive",
+                )
+
+    walk(model, ())
+    if errors:
+        raise ValidationError.from_exception_data(type(model).__name__, errors)
+    return model
+
+
 def parse_json(model: type[M], data: str | bytes) -> M:
     """Parse JSON text into `model`, raising `ValidationError` if it doesn't conform.
 
@@ -53,7 +90,7 @@ def parse_json(model: type[M], data: str | bytes) -> M:
     Traceback (most recent call last):
     ValidationError: 1 validation error for Tree
     """
-    return model.model_validate_json(data, strict=True)
+    return _check(model.model_validate_json(data, strict=True))
 
 
 def parse(model: type[M], data: Any) -> M:
@@ -67,7 +104,7 @@ def parse(model: type[M], data: Any) -> M:
     Traceback (most recent call last):
     ValidationError: 1 validation error for Tree
     """
-    return model.model_validate(data, strict=True)
+    return _check(model.model_validate(data, strict=True))
 
 
 __all__ = [

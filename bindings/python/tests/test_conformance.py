@@ -27,7 +27,7 @@ def fixtures():
     for schema_path in sorted(SCHEMA_DIR.rglob("*.schema.json")):
         name = schema_path.relative_to(SCHEMA_DIR).as_posix().removesuffix(".schema.json")
         title = json.loads(schema_path.read_text())["title"]
-        for kind in ("valid", "invalid"):
+        for kind in ("valid", "invalid", "invalid-rules"):
             for path in sorted((EXAMPLES_DIR / name / kind).glob("*.json")):
                 yield title, kind == "valid", path
 

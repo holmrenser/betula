@@ -88,6 +88,24 @@ impl From<serde_json::Error> for Error {
     }
 }
 
+/// `start <= end` on Annotation and Location, which JSON Schema can't express.
+/// Runs after the schema check, so `value` is already known to be well-formed.
+fn interval_errors(kind: &str, value: &Value, path: &str, errors: &mut Vec<String>) {
+    if kind != "Annotation" && kind != "Location" {
+        return;
+    }
+    if let (Some(start), Some(end)) = (value["start"].as_u64(), value["end"].as_u64()) {
+        if start > end {
+            errors.push(format!("{path}/end: start ({start}) must be <= end ({end}); intervals are 1-based inclusive"));
+        }
+    }
+    if let Some(children) = value["children"].as_array() {
+        for (i, child) in children.iter().enumerate() {
+            interval_errors(kind, child, &format!("{path}/children/{i}"), errors);
+        }
+    }
+}
+
 /// Check `value` against the schema for `T` without deserializing it.
 ///
 /// ```
@@ -100,6 +118,10 @@ pub fn validate<T: Kind>(value: &Value) -> Result<(), Error> {
         .iter_errors(value)
         .map(|err| format!("{}: {err}", err.instance_path()))
         .collect();
+    let mut errors = errors;
+    if errors.is_empty() {
+        interval_errors(T::NAME, value, "", &mut errors);
+    }
     if errors.is_empty() {
         Ok(())
     } else {

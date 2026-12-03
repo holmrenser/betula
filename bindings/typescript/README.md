@@ -12,7 +12,7 @@ const tree: Tree = parseJson("Tree", '{"name": "A", "length": 0.1, "children": [
 
 Every schema title is an exported type, and `parse(kind, data)` / `parseJson(kind, text)` return
 that type. They validate with ajv against the same JSON Schemas, so they reject exactly what the
-schema rejects and throw `BetulaValidationError` when it does. `is(kind, data)` is the
+schema rejects (plus the [conformance rules](https://holmrenser.github.io/betula/conventions) JSON Schema can't express) and throw `BetulaValidationError` when it does. `is(kind, data)` is the
 non-throwing type guard.
 
 See [Getting started](https://holmrenser.github.io/betula/getting-started/) for the full API tour,

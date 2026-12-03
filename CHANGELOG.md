@@ -5,6 +5,11 @@ below); this changelog tracks the schema set as a whole.
 
 ## Unreleased
 
+- **Breaking.** Bindings now reject `start > end` on `annotation` (children included) and `location`, which
+  JSON Schema can't express. Fixtures
+  for it live in `examples/<name>/invalid-rules/`, which the schema accepts and bindings reject. Docs gain a Conventions page: coordinates are
+  1-based inclusive (GFF3), with a conversion table for BED and ranges, and zero-length intervals
+  are not represented.
 - Docs: installation now points at the published packages
   ([PyPI](https://pypi.org/project/betula-schema/),
   [npm](https://www.npmjs.com/package/betula-schema),
@@ -151,6 +156,9 @@ Conformance fixtures (`examples/`) and reference validators
 - A git tag (`vX.Y.Z`) marks the commit each schema-set version was
   released at. Tags are the source of truth for "what did a given version
   actually contain"; `main` can move ahead of the latest tag.
-- Breaking change = an existing valid document stops validating. Additive
+- A document conforms if it passes its schema and the rules JSON Schema can't
+  express (see Conformance in `docs/conventions.md`). Adding or tightening such
+  a rule is a contract change like any schema change.
+- Breaking change = an existing conforming document stops conforming. Additive
   change (new optional field, a previously-required field becoming looser)
   does not require a major bump pre-`1.0`.

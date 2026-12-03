@@ -30,15 +30,38 @@ function validatorFor(kind: Kind): ValidateFunction {
   return validate;
 }
 
+/**
+ * `start <= end` on Annotation and Location, which JSON Schema can't express.
+ * Runs after the schema check, so `data` is already known to be well-formed.
+ */
+function intervalErrors(kind: Kind, data: unknown, path = ""): ErrorObject[] {
+  if (kind !== "Annotation" && kind !== "Location") return [];
+  const node = data as { start: number; end: number; children?: unknown[] };
+  const errors: ErrorObject[] = [];
+  if (node.start > node.end) {
+    errors.push({
+      instancePath: `${path}/end`,
+      schemaPath: "#/interval_order",
+      keyword: "intervalOrder",
+      params: { start: node.start, end: node.end },
+      message: `start (${node.start}) must be <= end (${node.end}); intervals are 1-based inclusive`,
+    });
+  }
+  node.children?.forEach((child, i) => errors.push(...intervalErrors(kind, child, `${path}/children/${i}`)));
+  return errors;
+}
+
 /** Type guard: true if `data` conforms to the `kind` schema. */
 export function is<K extends Kind>(kind: K, data: unknown): data is BetulaTypes[K] {
-  return validatorFor(kind)(data);
+  return validatorFor(kind)(data) && intervalErrors(kind, data).length === 0;
 }
 
 /** Validate already-decoded JSON, throwing `BetulaValidationError` if it doesn't conform. */
 export function parse<K extends Kind>(kind: K, data: unknown): BetulaTypes[K] {
   const validate = validatorFor(kind);
   if (!validate(data)) throw new BetulaValidationError(kind, validate.errors ?? []);
+  const errors = intervalErrors(kind, data);
+  if (errors.length > 0) throw new BetulaValidationError(kind, errors);
   return data as BetulaTypes[K];
 }
 
