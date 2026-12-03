@@ -5,8 +5,9 @@
 Parse with `parse_json` / `parse` rather than calling `model_validate*`
 directly: they validate in Pydantic's strict mode, which is what makes these
 models agree with the JSON Schema. Lax mode would coerce, e.g., the string
-"1" into an int where the schema requires a JSON integer. They also enforce
-the rules JSON Schema can't express.
+"1" into an int where the schema requires a JSON integer. They also reject
+explicit nulls and enforce the rules JSON Schema can't express. Write with
+`dump_json` rather than `model_dump_json`, which writes absent fields as null.
 """
 
 from typing import Any, LiteralString, TypeVar
@@ -46,9 +47,11 @@ M = TypeVar("M", bound=BaseModel)
 
 
 def _check(model: M) -> M:
-    """Enforce `start <= end` on Annotation and Location, which JSON Schema can't express.
+    """Enforce what the generated models don't, raising the same `ValidationError` they do.
 
-    Raises the same `ValidationError` the generated models do.
+    - No explicit nulls: no betula schema allows `null`, but an optional field is
+      generated as `X | None`, which accepts it.
+    - `start <= end` on Annotation and Location, which JSON Schema can't express.
     """
     errors: list[InitErrorDetails] = []
 
@@ -66,6 +69,8 @@ def _check(model: M) -> M:
                 value = getattr(node, name)
                 if value is not None:
                     walk(value, (*loc, name))
+                elif name in node.model_fields_set:
+                    add((*loc, name), value, "null_not_allowed", "null is not allowed; omit the field instead")
             if isinstance(node, (Annotation, Location)) and node.start > node.end:
                 add(
                     (*loc, "end"),
@@ -107,6 +112,17 @@ def parse(model: type[M], data: Any) -> M:
     return _check(model.model_validate(data, strict=True))
 
 
+def dump_json(model: BaseModel) -> str:
+    """Serialize `model` to JSON text, omitting absent optional fields.
+
+    Plain `model_dump_json()` writes them as `null`, which no betula schema allows.
+
+    >>> dump_json(parse_json(Tree, '{"name": "A", "length": 0.1, "children": []}'))
+    '{"name":"A","length":0.1,"children":[]}'
+    """
+    return model.model_dump_json(exclude_none=True)
+
+
 __all__ = [
     "Alignment",
     "Annotation",
@@ -132,6 +148,7 @@ __all__ = [
     "UnwrappedAlignment",
     "ValidationError",
     "WrappedAlignment",
+    "dump_json",
     "parse",
     "parse_json",
 ]

@@ -5,6 +5,9 @@ below); this changelog tracks the schema set as a whole.
 
 ## Unreleased
 
+- **Breaking for Python.** `parse` and `parse_json` now reject explicit `null` for optional fields,
+  as the schemas, TypeScript, and Rust already did. New `dump_json` writes conforming JSON; plain
+  `model_dump_json()` writes absent fields as `null`.
 - Added an optional `metadata` field (`core/metadata`) to `sequence` (all variants), `alignment`
   (wrapped form only; a bare array has nowhere to put it), `tree` (every node), `distance-matrix`,
   and `blast-result`. `annotation` keeps `attributes`, GFF3 column 9.

@@ -29,6 +29,10 @@ site or a cut site): every interval covers at least one base. GFF3 writes such a
 as a one-base feature, so copying them changes their meaning. None of the current consumers need
 zero-length intervals; supporting them would be a schema change.
 
+## Absent values
+
+No betula schema allows `null`. Leave an optional field out instead.
+
 ## Extra data
 
 Unknown fields are rejected. Put application-specific data in the optional `metadata` field, whose

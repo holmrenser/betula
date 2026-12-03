@@ -65,8 +65,16 @@ class Conformance(unittest.TestCase):
             with self.subTest(fixture=str(path.relative_to(REPO))):
                 original = json.loads(path.read_text())
                 parsed = betula_schema.parse_json(getattr(betula_schema, title), path.read_text())
-                dumped = json.loads(parsed.model_dump_json(exclude_unset=True))
+                dumped = json.loads(betula_schema.dump_json(parsed))
                 self.assertEqual(dumped, original)
+
+    def test_dump_json_omits_none(self):
+        # Fields set to None after parsing, or at construction, must not become null.
+        tree = betula_schema.Tree(name="A", length=0.1, children=[], id=None)
+        tree.metadata = None
+        dumped = betula_schema.dump_json(tree)
+        self.assertEqual(json.loads(dumped), {"name": "A", "length": 0.1, "children": []})
+        betula_schema.parse_json(betula_schema.Tree, dumped)
 
 
 USAGE = Path(__file__).resolve().parents[1] / "examples" / "usage.py"
