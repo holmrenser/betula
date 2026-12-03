@@ -159,6 +159,9 @@ export const schema = {
           "items": {
             "$ref": "#/$defs/TaxonomyNode"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -206,6 +209,9 @@ export const schema = {
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -232,6 +238,9 @@ export const schema = {
         },
         "sequence": {
           "$ref": "#/$defs/DnaAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -372,19 +381,23 @@ export const schema = {
         },
         "queryFrom": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "BLAST XML Hsp_query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated)."
         },
         "queryTo": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "BLAST XML Hsp_query-to. See queryFrom."
         },
         "hitFrom": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "BLAST XML Hsp_hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame."
         },
         "hitTo": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "BLAST XML Hsp_hit-to. See hitFrom."
         },
         "qseq": {
           "type": "string"
@@ -394,6 +407,18 @@ export const schema = {
         },
         "midline": {
           "type": "string"
+        },
+        "queryFrame": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 3,
+          "description": "BLAST XML Hsp_query-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand."
+        },
+        "hitFrame": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 3,
+          "description": "BLAST XML Hsp_hit-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand."
         }
       },
       "required": [
@@ -409,7 +434,9 @@ export const schema = {
         "hitTo",
         "qseq",
         "hseq",
-        "midline"
+        "midline",
+        "queryFrame",
+        "hitFrame"
       ],
       "additionalProperties": false
     },
@@ -488,6 +515,9 @@ export const schema = {
         },
         "sequence": {
           "$ref": "#/$defs/ProteinAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -515,6 +545,9 @@ export const schema = {
         },
         "sequence": {
           "$ref": "#/$defs/RnaAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -624,6 +657,9 @@ export const schema = {
           "items": {
             "$ref": "#/$defs/Tree"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -643,6 +679,9 @@ export const schema = {
         "sequence": {
           "type": "string",
           "minLength": 1
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -672,6 +711,9 @@ export const schema = {
             "$ref": "#/$defs/Sequence"
           },
           "minItems": 1
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [

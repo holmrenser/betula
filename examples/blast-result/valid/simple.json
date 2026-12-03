@@ -38,7 +38,9 @@
           "hitTo": 118,
           "qseq": "MST...",
           "hseq": "MST...",
-          "midline": "MST..."
+          "midline": "MST...",
+          "queryFrame": 0,
+          "hitFrame": 0
         }
       ]
     }

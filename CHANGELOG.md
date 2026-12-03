@@ -5,6 +5,20 @@ below); this changelog tracks the schema set as a whole.
 
 ## Unreleased
 
+- **Breaking.** `blast-result` HSPs now require `queryFrame` and `hitFrame`, copied from BLAST's XML
+  output (0 for protein), and the coordinates are documented as BLAST's XML convention for every
+  program. Without the frames, the strand of a translated search was lost.
+- **Breaking for Python.** `parse` and `parse_json` now reject explicit `null` for optional fields,
+  as the schemas, TypeScript, and Rust already did. New `dump_json` writes conforming JSON; plain
+  `model_dump_json()` writes absent fields as `null`.
+- Added an optional `metadata` field (`core/metadata`) to `sequence` (all variants), `alignment`
+  (wrapped form only; a bare array has nowhere to put it), `tree` (every node), `distance-matrix`,
+  and `blast-result`. `annotation` keeps `attributes`, GFF3 column 9.
+- **Breaking.** Bindings now reject `start > end` on `annotation` (children included) and `location`, which
+  JSON Schema can't express. Fixtures
+  for it live in `examples/<name>/invalid-rules/`, which the schema accepts and bindings reject. Docs gain a Conventions page: coordinates are
+  1-based inclusive (GFF3), with a conversion table for BED and ranges, and zero-length intervals
+  are not represented.
 - Docs: installation now points at the published packages
   ([PyPI](https://pypi.org/project/betula-schema/),
   [npm](https://www.npmjs.com/package/betula-schema),
@@ -151,6 +165,9 @@ Conformance fixtures (`examples/`) and reference validators
 - A git tag (`vX.Y.Z`) marks the commit each schema-set version was
   released at. Tags are the source of truth for "what did a given version
   actually contain"; `main` can move ahead of the latest tag.
-- Breaking change = an existing valid document stops validating. Additive
+- A document conforms if it passes its schema and the rules JSON Schema can't
+  express (see Conformance in `docs/conventions.md`). Adding or tightening such
+  a rule is a contract change like any schema change.
+- Breaking change = an existing conforming document stops conforming. Additive
   change (new optional field, a previously-required field becoming looser)
   does not require a major bump pre-`1.0`.

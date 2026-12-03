@@ -64,6 +64,13 @@ for (const { name, schema } of schemas) {
       failures.push(`${invalidPath}: expected INVALID, but it validated`);
     }
   }
+
+  // Broken only by rules JSON Schema can't express: the schema accepts, the bindings reject.
+  for (const rulesPath of listJson(join(exampleDir, "invalid-rules"))) {
+    if (!validate(JSON.parse(readFileSync(rulesPath, "utf8")))) {
+      failures.push(`${rulesPath}: expected schema-valid, got errors: ${ajv.errorsText(validate.errors)}`);
+    }
+  }
 }
 
 if (failures.length > 0) {

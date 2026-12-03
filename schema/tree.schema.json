@@ -26,7 +26,8 @@
       "description": "Child nodes. Empty array for a leaf.",
       "type": "array",
       "items": { "$ref": "#" }
-    }
+    },
+    "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.6.0/schema.json" }
   },
   "required": ["name", "length", "children"],
   "additionalProperties": false

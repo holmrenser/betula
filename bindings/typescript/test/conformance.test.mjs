@@ -34,7 +34,7 @@ const fixtures = schemaFiles(schemaDir)
   .flatMap((file) => {
     const name = relative(schemaDir, file).replaceAll("\\", "/").replace(/\.schema\.json$/, "");
     const { title } = JSON.parse(readFileSync(file, "utf8"));
-    return ["valid", "invalid"].flatMap((kind) =>
+    return ["valid", "invalid", "invalid-rules"].flatMap((kind) =>
       listJson(join(examplesDir, name, kind)).map((path) => ({ title, shouldPass: kind === "valid", path })),
     );
   });

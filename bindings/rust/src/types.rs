@@ -372,6 +372,8 @@ pub struct BlastResult {
     pub db: ::std::string::String,
     pub hits: ::std::vec::Vec<Hit>,
     pub message: ::std::string::String,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub program: ::std::string::String,
     #[serde(rename = "queryId")]
     pub query_id: Identifier,
@@ -454,6 +456,8 @@ pub struct DistanceMatrix {
     pub label_names: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     pub labels: ::std::vec::Vec<Identifier>,
     pub matrix: ::std::vec::Vec<::std::vec::Vec<f64>>,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     #[doc = "Wire-format object-kind discriminator (see betula's versioning policy). Optional."]
     #[serde(
         rename = "type",
@@ -570,6 +574,8 @@ impl<'de> ::serde::Deserialize<'de> for DnaAlphabet {
 #[serde(deny_unknown_fields)]
 pub struct DnaSequence {
     pub identifier: Identifier,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub sequence: DnaAlphabet,
     #[serde(rename = "type")]
     pub type_: DnaSequenceType,
@@ -662,8 +668,13 @@ pub struct Hsp {
     #[serde(rename = "bitScore")]
     pub bit_score: f64,
     pub evalue: f64,
+    #[doc = "BLAST XML Hsp_hit-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand."]
+    #[serde(rename = "hitFrame")]
+    pub hit_frame: i64,
+    #[doc = "BLAST XML Hsp_hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame."]
     #[serde(rename = "hitFrom")]
     pub hit_from: ::std::num::NonZeroU64,
+    #[doc = "BLAST XML Hsp_hit-to. See hitFrom."]
     #[serde(rename = "hitTo")]
     pub hit_to: ::std::num::NonZeroU64,
     pub hseq: ::std::string::String,
@@ -671,8 +682,13 @@ pub struct Hsp {
     pub midline: ::std::string::String,
     pub num: ::std::num::NonZeroU64,
     pub qseq: ::std::string::String,
+    #[doc = "BLAST XML Hsp_query-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand."]
+    #[serde(rename = "queryFrame")]
+    pub query_frame: i64,
+    #[doc = "BLAST XML Hsp_query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated)."]
     #[serde(rename = "queryFrom")]
     pub query_from: ::std::num::NonZeroU64,
+    #[doc = "BLAST XML Hsp_query-to. See queryFrom."]
     #[serde(rename = "queryTo")]
     pub query_to: ::std::num::NonZeroU64,
     pub score: f64,
@@ -832,6 +848,8 @@ impl<'de> ::serde::Deserialize<'de> for ProteinAlphabet {
 #[serde(deny_unknown_fields)]
 pub struct ProteinSequence {
     pub identifier: Identifier,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub sequence: ProteinAlphabet,
     #[serde(rename = "type")]
     pub type_: ProteinSequenceType,
@@ -945,6 +963,8 @@ impl<'de> ::serde::Deserialize<'de> for RnaAlphabet {
 #[serde(deny_unknown_fields)]
 pub struct RnaSequence {
     pub identifier: Identifier,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub sequence: RnaAlphabet,
     #[serde(rename = "type")]
     pub type_: RnaSequenceType,
@@ -1056,6 +1076,8 @@ pub struct Tree {
     pub id: ::std::option::Option<TreeId>,
     #[doc = "Branch length leading to this node."]
     pub length: f64,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     #[doc = "Raw node label: a leaf name, or an internal-node label such as a bootstrap value or support string (e.g. picea's \"0.989\", IQ-TREE's \"95.3/88\"). Kept as the original string for round-tripping; parse further only if you know the producer's convention."]
     pub name: ::std::string::String,
     #[doc = "Wire-format object-kind discriminator (see betula's versioning policy). Optional; omit on nested children."]
@@ -1137,6 +1159,8 @@ impl ::std::convert::TryFrom<::std::string::String> for TreeType {
 #[serde(deny_unknown_fields)]
 pub struct UntypedSequence {
     pub identifier: Identifier,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub sequence: UntypedSequenceSequence,
 }
 #[doc = "`UntypedSequenceSequence`"]
@@ -1213,6 +1237,8 @@ impl ::std::convert::From<::std::vec::Vec<Sequence>> for UnwrappedAlignment {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct WrappedAlignment {
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub sequences: ::std::vec::Vec<Sequence>,
     #[doc = "Wire-format object-kind discriminator (see betula's versioning policy)."]
     #[serde(rename = "type")]

@@ -157,6 +157,9 @@
           "items": {
             "$ref": "#/$defs/TaxonomyNode"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -204,6 +207,9 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -230,6 +236,9 @@
         },
         "sequence": {
           "$ref": "#/$defs/DnaAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -370,19 +379,23 @@
         },
         "queryFrom": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "BLAST XML Hsp_query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated)."
         },
         "queryTo": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "BLAST XML Hsp_query-to. See queryFrom."
         },
         "hitFrom": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "BLAST XML Hsp_hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame."
         },
         "hitTo": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "BLAST XML Hsp_hit-to. See hitFrom."
         },
         "qseq": {
           "type": "string"
@@ -392,6 +405,18 @@
         },
         "midline": {
           "type": "string"
+        },
+        "queryFrame": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 3,
+          "description": "BLAST XML Hsp_query-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand."
+        },
+        "hitFrame": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 3,
+          "description": "BLAST XML Hsp_hit-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand."
         }
       },
       "required": [
@@ -407,7 +432,9 @@
         "hitTo",
         "qseq",
         "hseq",
-        "midline"
+        "midline",
+        "queryFrame",
+        "hitFrame"
       ],
       "additionalProperties": false
     },
@@ -486,6 +513,9 @@
         },
         "sequence": {
           "$ref": "#/$defs/ProteinAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -513,6 +543,9 @@
         },
         "sequence": {
           "$ref": "#/$defs/RnaAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -622,6 +655,9 @@
           "items": {
             "$ref": "#/$defs/Tree"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -641,6 +677,9 @@
         "sequence": {
           "type": "string",
           "minLength": 1
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -670,6 +709,9 @@
             "$ref": "#/$defs/Sequence"
           },
           "minItems": 1
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [

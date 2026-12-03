@@ -1,0 +1,8 @@
+{
+  "type": "dna-sequence",
+  "identifier": "seq1",
+  "sequence": "ACGTACGTNN",
+  "metadata": {
+    "score": 0.9
+  }
+}

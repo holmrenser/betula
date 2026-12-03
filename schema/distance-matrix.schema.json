@@ -25,7 +25,8 @@
       "type": "object",
       "description": "Optional display-name lookup from label to a longer/human-readable name.",
       "additionalProperties": { "type": "string" }
-    }
+    },
+    "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.6.0/schema.json" }
   },
   "required": ["labels", "matrix"],
   "additionalProperties": false

@@ -2,7 +2,8 @@
 # Getting started
 
 betula has bindings for Python, TypeScript, and Rust. Each has one type per schema, named after the
-schema's title, and a parse function that rejects exactly what the schema rejects. All three are
+schema's title, and a parse function that rejects exactly what the schema rejects, plus
+the [rules JSON Schema can't express](#conformance). All three are
 tested against every example document on the [schema pages](schemas.md).
 
 ## Install

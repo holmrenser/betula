@@ -9,6 +9,7 @@ from betula_schema import (
     Tree,
     UnwrappedAlignment,
     ValidationError,
+    dump_json,
     parse,
     parse_json,
 )
@@ -55,8 +56,9 @@ except ValidationError as err:
 else:
     raise AssertionError("expected a ValidationError")
 
-# Serialize with exclude_unset so optional fields you never set stay out.
-assert json.loads(tree.model_dump_json(exclude_unset=True)) == {
+# Serialize with dump_json, which omits absent optional fields. Plain
+# model_dump_json() writes them as null, which no betula schema allows.
+assert json.loads(dump_json(tree)) == {
     "name": "root",
     "length": 0.0,
     "children": [{"name": "A", "length": 0.1, "children": []}],

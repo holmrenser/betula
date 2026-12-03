@@ -1,0 +1,12 @@
+{
+  "type": "rna-sequence",
+  "identifier": "seq5",
+  "sequence": "ACGURYSWKMBDHVN",
+  "metadata": {
+    "source": "example",
+    "tags": [
+      "a",
+      "b"
+    ]
+  }
+}

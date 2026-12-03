@@ -22,6 +22,8 @@ so those projects can read and write the same JSON regardless of language.
   pass or fail validation against `schema/<name>.schema.json`. These are the
   conformance tests: any implementation claiming to support a schema should
   validate against the same fixtures.
+- `examples/<name>/invalid-rules/` — fixtures the schema accepts but every
+  binding must reject, for rules JSON Schema can't express (e.g. `start <= end`).
 - `scripts/validate.py` and `scripts/validate.mjs` — reference validators
   (Python/`jsonschema` and Node/`ajv`) that check every example against its
   schema and assert valid examples pass and invalid examples fail. Schemas

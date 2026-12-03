@@ -1,0 +1,12 @@
+{
+  "type": "dna-sequence",
+  "identifier": "seq1",
+  "sequence": "ACGTACGTNN",
+  "metadata": {
+    "source": "example",
+    "tags": [
+      "a",
+      "b"
+    ]
+  }
+}

@@ -69,6 +69,7 @@ type: "alignment"
  * @minItems 1
  */
 sequences: [Sequence, ...(Sequence)[]]
+metadata?: Metadata
 }
 /**
  * This interface was referenced by `Betula`'s JSON-Schema
@@ -78,6 +79,16 @@ export interface DnaSequence {
 type: "dna-sequence"
 identifier: Identifier
 sequence: DnaAlphabet
+metadata?: Metadata
+}
+/**
+ * Free-form key/value metadata, GFF3-attribute-style: each value is a single string, or a list of strings for multi-valued tags.
+ * 
+ * This interface was referenced by `Betula`'s JSON-Schema
+ * via the `definition` "Metadata".
+ */
+export interface Metadata {
+[k: string]: string | string[]
 }
 /**
  * This interface was referenced by `Betula`'s JSON-Schema
@@ -87,6 +98,7 @@ export interface RnaSequence {
 type: "rna-sequence"
 identifier: Identifier
 sequence: RnaAlphabet
+metadata?: Metadata
 }
 /**
  * This interface was referenced by `Betula`'s JSON-Schema
@@ -96,6 +108,7 @@ export interface ProteinSequence {
 type: "protein-sequence"
 identifier: Identifier
 sequence: ProteinAlphabet
+metadata?: Metadata
 }
 /**
  * The shape every current producer (picea, react-bio-viz, acacia) actually emits: no alphabet discriminator.
@@ -106,6 +119,7 @@ sequence: ProteinAlphabet
 export interface UntypedSequence {
 identifier: Identifier
 sequence: string
+metadata?: Metadata
 }
 /**
  * A GFF3-derived sequence feature (gene model) node. Shared verbatim between picea (SequenceInterval) and react-bio-viz (SequenceInterval). seqid/start/end/strand stay flat rather than nesting under core/Location, to match the real current wire shape exactly.
@@ -155,15 +169,6 @@ attributes: Metadata
 children: Annotation[]
 }
 /**
- * Free-form key/value metadata, GFF3-attribute-style: each value is a single string, or a list of strings for multi-valued tags.
- * 
- * This interface was referenced by `Betula`'s JSON-Schema
- * via the `definition` "Metadata".
- */
-export interface Metadata {
-[k: string]: string | string[]
-}
-/**
  * A full BLAST search result, matching blastserver's parsed-XML shape: hit-level, with nested HSPs and taxonomy/cluster enrichment. react-bio-viz's flattened single-row-per-hit visualization shape is a derived view of this, not a separate wire format. Numeric fields here are typed as numbers; blastserver's raw XML parse currently yields numeric strings and must cast before serializing against this schema.
  * 
  * This interface was referenced by `Betula`'s JSON-Schema
@@ -184,6 +189,7 @@ hits: Hit[]
 stat: string
 message: string
 taxonomyTrees?: TaxonomyNode[]
+metadata?: Metadata
 }
 /**
  * This interface was referenced by `Betula`'s JSON-Schema
@@ -239,13 +245,33 @@ score: number
 evalue: number
 identity: number
 alignLen: number
+/**
+ * BLAST XML Hsp_query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated).
+ */
 queryFrom: number
+/**
+ * BLAST XML Hsp_query-to. See queryFrom.
+ */
 queryTo: number
+/**
+ * BLAST XML Hsp_hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame.
+ */
 hitFrom: number
+/**
+ * BLAST XML Hsp_hit-to. See hitFrom.
+ */
 hitTo: number
 qseq: string
 hseq: string
 midline: string
+/**
+ * BLAST XML Hsp_query-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand.
+ */
+queryFrame: number
+/**
+ * BLAST XML Hsp_hit-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand.
+ */
+hitFrame: number
 }
 /**
  * This interface was referenced by `Betula`'s JSON-Schema
@@ -281,6 +307,7 @@ matrix: number[][]
 labelNames?: {
 [k: string]: string
 }
+metadata?: Metadata
 }
 /**
  * A 1-based inclusive interval on a named reference sequence (GFF3 convention). Not yet consumed by another betula schema: annotation keeps seqid/start/end/strand flat to match picea's and react-bio-viz's current wire shape rather than nesting them under this. This exists as the reusable primitive for when a genomic-interval-only shape is needed, e.g. a future schema for react-bio-viz's GenomeBrowser feature tracks.
@@ -330,6 +357,7 @@ length: number
  * Child nodes. Empty array for a leaf.
  */
 children: Tree[]
+metadata?: Metadata
 }
 
 /** Every betula schema title, mapped to its TypeScript type. */

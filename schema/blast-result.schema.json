@@ -14,15 +14,17 @@
         "evalue": { "type": "number", "minimum": 0 },
         "identity": { "type": "integer", "minimum": 0 },
         "alignLen": { "type": "integer", "minimum": 1 },
-        "queryFrom": { "type": "integer", "minimum": 1 },
-        "queryTo": { "type": "integer", "minimum": 1 },
-        "hitFrom": { "type": "integer", "minimum": 1 },
-        "hitTo": { "type": "integer", "minimum": 1 },
+        "queryFrom": { "type": "integer", "minimum": 1, "description": "BLAST XML Hsp_query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated)." },
+        "queryTo": { "type": "integer", "minimum": 1, "description": "BLAST XML Hsp_query-to. See queryFrom." },
+        "hitFrom": { "type": "integer", "minimum": 1, "description": "BLAST XML Hsp_hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame." },
+        "hitTo": { "type": "integer", "minimum": 1, "description": "BLAST XML Hsp_hit-to. See hitFrom." },
         "qseq": { "type": "string" },
         "hseq": { "type": "string" },
-        "midline": { "type": "string" }
+        "midline": { "type": "string" },
+        "queryFrame": { "type": "integer", "minimum": -3, "maximum": 3, "description": "BLAST XML Hsp_query-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand." },
+        "hitFrame": { "type": "integer", "minimum": -3, "maximum": 3, "description": "BLAST XML Hsp_hit-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand." }
       },
-      "required": ["num", "bitScore", "score", "evalue", "identity", "alignLen", "queryFrom", "queryTo", "hitFrom", "hitTo", "qseq", "hseq", "midline"],
+      "required": ["num", "bitScore", "score", "evalue", "identity", "alignLen", "queryFrom", "queryTo", "hitFrom", "hitTo", "qseq", "hseq", "midline", "queryFrame", "hitFrame"],
       "additionalProperties": false
     },
     "HitMember": {
@@ -85,7 +87,8 @@
     "hits": { "type": "array", "items": { "$ref": "#/$defs/Hit" } },
     "stat": { "type": "string" },
     "message": { "type": "string" },
-    "taxonomyTrees": { "type": "array", "items": { "$ref": "#/$defs/TaxonomyNode" } }
+    "taxonomyTrees": { "type": "array", "items": { "$ref": "#/$defs/TaxonomyNode" } },
+    "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.6.0/schema.json" }
   },
   "required": ["program", "version", "db", "queryId", "queryLen", "queryTitle", "hits", "stat", "message"],
   "additionalProperties": false

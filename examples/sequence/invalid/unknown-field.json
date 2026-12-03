@@ -1,0 +1,6 @@
+{
+  "type": "dna-sequence",
+  "identifier": "seq1",
+  "sequence": "ACGTACGTNN",
+  "qc_score": "0.9"
+}

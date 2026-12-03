@@ -1,0 +1,16 @@
+{
+  "type": "alignment",
+  "sequences": [
+    {
+      "identifier": "seq1",
+      "sequence": "ACGT--ACGT"
+    },
+    {
+      "identifier": "seq2",
+      "sequence": "ACGTACAC--"
+    }
+  ],
+  "metadata": {
+    "score": 0.9
+  }
+}

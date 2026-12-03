@@ -27,7 +27,7 @@ def fixtures():
     for schema_path in sorted(SCHEMA_DIR.rglob("*.schema.json")):
         name = schema_path.relative_to(SCHEMA_DIR).as_posix().removesuffix(".schema.json")
         title = json.loads(schema_path.read_text())["title"]
-        for kind in ("valid", "invalid"):
+        for kind in ("valid", "invalid", "invalid-rules"):
             for path in sorted((EXAMPLES_DIR / name / kind).glob("*.json")):
                 yield title, kind == "valid", path
 
@@ -65,8 +65,16 @@ class Conformance(unittest.TestCase):
             with self.subTest(fixture=str(path.relative_to(REPO))):
                 original = json.loads(path.read_text())
                 parsed = betula_schema.parse_json(getattr(betula_schema, title), path.read_text())
-                dumped = json.loads(parsed.model_dump_json(exclude_unset=True))
+                dumped = json.loads(betula_schema.dump_json(parsed))
                 self.assertEqual(dumped, original)
+
+    def test_dump_json_omits_none(self):
+        # Fields set to None after parsing, or at construction, must not become null.
+        tree = betula_schema.Tree(name="A", length=0.1, children=[], id=None)
+        tree.metadata = None
+        dumped = betula_schema.dump_json(tree)
+        self.assertEqual(json.loads(dumped), {"name": "A", "length": 0.1, "children": []})
+        betula_schema.parse_json(betula_schema.Tree, dumped)
 
 
 USAGE = Path(__file__).resolve().parents[1] / "examples" / "usage.py"
