@@ -3,7 +3,7 @@
 All schemas in this repository version together (see "Versioning policy"
 below); this changelog tracks the schema set as a whole.
 
-## Unreleased
+## 0.7.0
 
 - **Breaking.** `blast-result` follows BLAST's XML2 output (`-outfmt 16`), which blastserver parses:
   - HSPs gain optional `queryFrame`, `hitFrame`, `queryStrand`, `hitStrand`, `positive` and `gaps`.
