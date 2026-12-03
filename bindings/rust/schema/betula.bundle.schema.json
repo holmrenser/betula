@@ -157,6 +157,9 @@
           "items": {
             "$ref": "#/$defs/TaxonomyNode"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -204,6 +207,9 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -230,6 +236,9 @@
         },
         "sequence": {
           "$ref": "#/$defs/DnaAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -486,6 +495,9 @@
         },
         "sequence": {
           "$ref": "#/$defs/ProteinAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -513,6 +525,9 @@
         },
         "sequence": {
           "$ref": "#/$defs/RnaAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -622,6 +637,9 @@
           "items": {
             "$ref": "#/$defs/Tree"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -641,6 +659,9 @@
         "sequence": {
           "type": "string",
           "minLength": 1
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -670,6 +691,9 @@
             "$ref": "#/$defs/Sequence"
           },
           "minItems": 1
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [

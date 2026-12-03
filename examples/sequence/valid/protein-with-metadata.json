@@ -1,0 +1,12 @@
+{
+  "type": "protein-sequence",
+  "identifier": "seq2",
+  "sequence": "MSTNPKPQRKTKRNTNRRPQDVKFPGGGQIVGGVYLLPRRGPRLGVRATRKTSERSQPR",
+  "metadata": {
+    "source": "example",
+    "tags": [
+      "a",
+      "b"
+    ]
+  }
+}

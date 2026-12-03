@@ -29,6 +29,18 @@ site or a cut site): every interval covers at least one base. GFF3 writes such a
 as a one-base feature, so copying them changes their meaning. None of the current consumers need
 zero-length intervals; supporting them would be a schema change.
 
+## Extra data
+
+Unknown fields are rejected. Put application-specific data in the optional `metadata` field, whose
+values are strings or lists of strings:
+
+- `sequence`, `distance-matrix`, `blast-result`: on the top-level object.
+- `alignment`: on the wrapped form. A bare array has nowhere to put it, so wrap it.
+- `tree`: on every node.
+- `annotation`: use `attributes` (GFF3 column 9), on every node.
+
+Keys that turn out to be common can become fields of the schema.
+
 (conformance)=
 ## Conformance
 

@@ -85,7 +85,8 @@
     "hits": { "type": "array", "items": { "$ref": "#/$defs/Hit" } },
     "stat": { "type": "string" },
     "message": { "type": "string" },
-    "taxonomyTrees": { "type": "array", "items": { "$ref": "#/$defs/TaxonomyNode" } }
+    "taxonomyTrees": { "type": "array", "items": { "$ref": "#/$defs/TaxonomyNode" } },
+    "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.6.0/schema.json" }
   },
   "required": ["program", "version", "db", "queryId", "queryLen", "queryTitle", "hits", "stat", "message"],
   "additionalProperties": false

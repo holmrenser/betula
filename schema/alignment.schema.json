@@ -19,7 +19,8 @@
           "type": "array",
           "items": { "$ref": "https://schemas.wur.nl/betula/sequence/0.6.0/schema.json" },
           "minItems": 1
-        }
+        },
+        "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.6.0/schema.json" }
       },
       "required": ["type", "sequences"],
       "additionalProperties": false

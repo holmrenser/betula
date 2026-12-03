@@ -372,6 +372,8 @@ pub struct BlastResult {
     pub db: ::std::string::String,
     pub hits: ::std::vec::Vec<Hit>,
     pub message: ::std::string::String,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub program: ::std::string::String,
     #[serde(rename = "queryId")]
     pub query_id: Identifier,
@@ -454,6 +456,8 @@ pub struct DistanceMatrix {
     pub label_names: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     pub labels: ::std::vec::Vec<Identifier>,
     pub matrix: ::std::vec::Vec<::std::vec::Vec<f64>>,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     #[doc = "Wire-format object-kind discriminator (see betula's versioning policy). Optional."]
     #[serde(
         rename = "type",
@@ -570,6 +574,8 @@ impl<'de> ::serde::Deserialize<'de> for DnaAlphabet {
 #[serde(deny_unknown_fields)]
 pub struct DnaSequence {
     pub identifier: Identifier,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub sequence: DnaAlphabet,
     #[serde(rename = "type")]
     pub type_: DnaSequenceType,
@@ -832,6 +838,8 @@ impl<'de> ::serde::Deserialize<'de> for ProteinAlphabet {
 #[serde(deny_unknown_fields)]
 pub struct ProteinSequence {
     pub identifier: Identifier,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub sequence: ProteinAlphabet,
     #[serde(rename = "type")]
     pub type_: ProteinSequenceType,
@@ -945,6 +953,8 @@ impl<'de> ::serde::Deserialize<'de> for RnaAlphabet {
 #[serde(deny_unknown_fields)]
 pub struct RnaSequence {
     pub identifier: Identifier,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub sequence: RnaAlphabet,
     #[serde(rename = "type")]
     pub type_: RnaSequenceType,
@@ -1056,6 +1066,8 @@ pub struct Tree {
     pub id: ::std::option::Option<TreeId>,
     #[doc = "Branch length leading to this node."]
     pub length: f64,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     #[doc = "Raw node label: a leaf name, or an internal-node label such as a bootstrap value or support string (e.g. picea's \"0.989\", IQ-TREE's \"95.3/88\"). Kept as the original string for round-tripping; parse further only if you know the producer's convention."]
     pub name: ::std::string::String,
     #[doc = "Wire-format object-kind discriminator (see betula's versioning policy). Optional; omit on nested children."]
@@ -1137,6 +1149,8 @@ impl ::std::convert::TryFrom<::std::string::String> for TreeType {
 #[serde(deny_unknown_fields)]
 pub struct UntypedSequence {
     pub identifier: Identifier,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub sequence: UntypedSequenceSequence,
 }
 #[doc = "`UntypedSequenceSequence`"]
@@ -1213,6 +1227,8 @@ impl ::std::convert::From<::std::vec::Vec<Sequence>> for UnwrappedAlignment {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct WrappedAlignment {
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
     pub sequences: ::std::vec::Vec<Sequence>,
     #[doc = "Wire-format object-kind discriminator (see betula's versioning policy)."]
     #[serde(rename = "type")]

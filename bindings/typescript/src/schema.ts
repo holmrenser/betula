@@ -159,6 +159,9 @@ export const schema = {
           "items": {
             "$ref": "#/$defs/TaxonomyNode"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -206,6 +209,9 @@ export const schema = {
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -232,6 +238,9 @@ export const schema = {
         },
         "sequence": {
           "$ref": "#/$defs/DnaAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -488,6 +497,9 @@ export const schema = {
         },
         "sequence": {
           "$ref": "#/$defs/ProteinAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -515,6 +527,9 @@ export const schema = {
         },
         "sequence": {
           "$ref": "#/$defs/RnaAlphabet"
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -624,6 +639,9 @@ export const schema = {
           "items": {
             "$ref": "#/$defs/Tree"
           }
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -643,6 +661,9 @@ export const schema = {
         "sequence": {
           "type": "string",
           "minLength": 1
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [
@@ -672,6 +693,9 @@ export const schema = {
             "$ref": "#/$defs/Sequence"
           },
           "minItems": 1
+        },
+        "metadata": {
+          "$ref": "#/$defs/Metadata"
         }
       },
       "required": [

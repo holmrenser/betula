@@ -15,7 +15,8 @@
       "properties": {
         "type": { "const": "dna-sequence" },
         "identifier": { "$ref": "https://schemas.wur.nl/betula/core/identifier/0.6.0/schema.json" },
-        "sequence": { "$ref": "https://schemas.wur.nl/betula/core/dna-alphabet/0.6.0/schema.json" }
+        "sequence": { "$ref": "https://schemas.wur.nl/betula/core/dna-alphabet/0.6.0/schema.json" },
+        "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.6.0/schema.json" }
       },
       "required": ["type", "identifier", "sequence"],
       "additionalProperties": false
@@ -25,7 +26,8 @@
       "properties": {
         "type": { "const": "rna-sequence" },
         "identifier": { "$ref": "https://schemas.wur.nl/betula/core/identifier/0.6.0/schema.json" },
-        "sequence": { "$ref": "https://schemas.wur.nl/betula/core/rna-alphabet/0.6.0/schema.json" }
+        "sequence": { "$ref": "https://schemas.wur.nl/betula/core/rna-alphabet/0.6.0/schema.json" },
+        "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.6.0/schema.json" }
       },
       "required": ["type", "identifier", "sequence"],
       "additionalProperties": false
@@ -35,7 +37,8 @@
       "properties": {
         "type": { "const": "protein-sequence" },
         "identifier": { "$ref": "https://schemas.wur.nl/betula/core/identifier/0.6.0/schema.json" },
-        "sequence": { "$ref": "https://schemas.wur.nl/betula/core/protein-alphabet/0.6.0/schema.json" }
+        "sequence": { "$ref": "https://schemas.wur.nl/betula/core/protein-alphabet/0.6.0/schema.json" },
+        "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.6.0/schema.json" }
       },
       "required": ["type", "identifier", "sequence"],
       "additionalProperties": false
@@ -45,7 +48,8 @@
       "description": "The shape every current producer (picea, react-bio-viz, acacia) actually emits: no alphabet discriminator.",
       "properties": {
         "identifier": { "$ref": "https://schemas.wur.nl/betula/core/identifier/0.6.0/schema.json" },
-        "sequence": { "type": "string", "minLength": 1 }
+        "sequence": { "type": "string", "minLength": 1 },
+        "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.6.0/schema.json" }
       },
       "required": ["identifier", "sequence"],
       "additionalProperties": false

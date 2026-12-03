@@ -1,0 +1,11 @@
+{
+  "identifier": "seq3",
+  "sequence": "ACGTACGT",
+  "metadata": {
+    "source": "example",
+    "tags": [
+      "a",
+      "b"
+    ]
+  }
+}

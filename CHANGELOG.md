@@ -5,6 +5,9 @@ below); this changelog tracks the schema set as a whole.
 
 ## Unreleased
 
+- Added an optional `metadata` field (`core/metadata`) to `sequence` (all variants), `alignment`
+  (wrapped form only; a bare array has nowhere to put it), `tree` (every node), `distance-matrix`,
+  and `blast-result`. `annotation` keeps `attributes`, GFF3 column 9.
 - **Breaking.** Bindings now reject `start > end` on `annotation` (children included) and `location`, which
   JSON Schema can't express. Fixtures
   for it live in `examples/<name>/invalid-rules/`, which the schema accepts and bindings reject. Docs gain a Conventions page: coordinates are
