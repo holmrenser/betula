@@ -16,6 +16,58 @@ class Betula(RootModel[Any]):
     )
 
 
+class BlastParameters(BaseModel):
+    """
+    XML2 Parameters, with keys in camelCase. Which are present depends on the program.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    matrix: str | None = None
+    expect: float
+    include: float | None = None
+    scMatch: int | None = None
+    scMismatch: int | None = None
+    gapOpen: int | None = None
+    gapExtend: int | None = None
+    filter: str | None = None
+    pattern: str | None = None
+    entrezQuery: str | None = None
+    cbs: int | None = Field(None, description='Composition-based statistics.')
+    queryGencode: int | None = None
+    dbGencode: int | None = None
+    bl2seqMode: str | None = None
+
+
+class BlastStatistics(BaseModel):
+    """
+    XML2 Statistics, with keys in camelCase.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    dbNum: int | None = Field(
+        None, description='Number of sequences in the database.', ge=0
+    )
+    dbLen: int | None = Field(None, description='Total length of the database.', ge=0)
+    hspLen: int = Field(..., description='Length adjustment.')
+    effSpace: int = Field(..., description='Effective search space.')
+    kappa: float = Field(
+        ...,
+        description='Karlin-Altschul K. BLAST writes -1 if it could not be calculated.',
+    )
+    lambda_: float = Field(
+        ...,
+        alias='lambda',
+        description='Karlin-Altschul lambda. BLAST writes -1 if it could not be calculated.',
+    )
+    entropy: float = Field(
+        ..., description='BLAST writes -1 if it could not be calculated.'
+    )
+
+
 class MatrixItem(RootModel[float]):
     root: float = Field(..., ge=0.0)
 
@@ -42,32 +94,46 @@ class Hsp(BaseModel):
     alignLen: int = Field(..., ge=1)
     queryFrom: int = Field(
         ...,
-        description='BLAST XML Hsp_query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated).',
+        description='XML2 query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated).',
         ge=1,
     )
-    queryTo: int = Field(
-        ..., description='BLAST XML Hsp_query-to. See queryFrom.', ge=1
-    )
+    queryTo: int = Field(..., description='XML2 query-to. See queryFrom.', ge=1)
     hitFrom: int = Field(
         ...,
-        description='BLAST XML Hsp_hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame.',
+        description='XML2 hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame.',
         ge=1,
     )
-    hitTo: int = Field(..., description='BLAST XML Hsp_hit-to. See hitFrom.', ge=1)
+    hitTo: int = Field(..., description='XML2 hit-to. See hitFrom.', ge=1)
     qseq: str
     hseq: str
     midline: str
-    queryFrame: int = Field(
-        ...,
-        description='BLAST XML Hsp_query-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand.',
+    queryFrame: int | None = Field(
+        None,
+        description='XML2 query-frame: reading frame, negative on the minus strand. Required, and not 0, for blastx and tblastx, where it is the only record of the query strand; other programs omit it.',
         ge=-3,
         le=3,
     )
-    hitFrame: int = Field(
-        ...,
-        description='BLAST XML Hsp_hit-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand.',
+    hitFrame: int | None = Field(
+        None,
+        description='XML2 hit-frame: reading frame, negative on the minus strand. Required, and not 0, for tblastn and tblastx, where it is the only record of the subject strand; other programs omit it.',
         ge=-3,
         le=3,
+    )
+    queryStrand: Literal['Plus', 'Minus'] | None = Field(
+        None,
+        description='XML2 query-strand. Required for blastn; other programs omit it.',
+    )
+    hitStrand: Literal['Plus', 'Minus'] | None = Field(
+        None,
+        description='XML2 hit-strand. Required for blastn; other programs omit it.',
+    )
+    positive: int | None = Field(
+        None,
+        description='XML2 positive: number of positive-scoring positions. blastn omits it.',
+        ge=0,
+    )
+    gaps: int | None = Field(
+        None, description='XML2 gaps: number of gap positions.', ge=0
     )
 
 
@@ -185,8 +251,9 @@ class Tree(BaseModel):
         ...,
         description='Raw node label: a leaf name, or an internal-node label such as a bootstrap value or support string (e.g. picea\'s "0.989", IQ-TREE\'s "95.3/88"). Kept as the original string for round-tripping; parse further only if you know the producer\'s convention.',
     )
-    length: float = Field(
-        ..., description='Branch length leading to this node.', ge=0.0
+    length: float | None = Field(
+        None,
+        description='Branch length leading to this node. Absent if unknown or not applicable (e.g. the root, or a topology-only tree); absent does not mean 0. May be negative: neighbor-joining can produce negative lengths.',
     )
     children: list[Tree] = Field(
         ..., description='Child nodes. Empty array for a leaf.'
@@ -353,7 +420,7 @@ class Hit(BaseModel):
 
 class BlastResult(BaseModel):
     """
-    A full BLAST search result, matching blastserver's parsed-XML shape: hit-level, with nested HSPs and taxonomy/cluster enrichment. react-bio-viz's flattened single-row-per-hit visualization shape is a derived view of this, not a separate wire format. Numeric fields here are typed as numbers; blastserver's raw XML parse currently yields numeric strings and must cast before serializing against this schema.
+    A full BLAST search result, following BLAST's XML2 output (-outfmt 16) as parsed by blastserver: hit-level, with nested HSPs and taxonomy/cluster enrichment. react-bio-viz's flattened single-row-per-hit visualization shape is a derived view of this, not a separate wire format. Numeric fields here are typed as numbers; blastserver's raw XML parse currently yields numeric strings and must cast before serializing against this schema.
     """
 
     model_config = ConfigDict(
@@ -369,9 +436,15 @@ class BlastResult(BaseModel):
     queryId: Identifier
     queryLen: int = Field(..., ge=1)
     queryTitle: str
-    hits: list[Hit]
-    stat: str
-    message: str
+    hits: list[Hit] | None = Field(
+        None, description='Absent or empty if there are no hits.'
+    )
+    stat: BlastStatistics
+    params: BlastParameters | None = None
+    message: str | None = Field(
+        None,
+        description='XML2 message, e.g. "No hits found". Absent if BLAST reported none.',
+    )
     taxonomyTrees: list[TaxonomyNode] | None = None
     metadata: Metadata | None = None
 

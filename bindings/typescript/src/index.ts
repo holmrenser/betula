@@ -51,16 +51,51 @@ function intervalErrors(kind: Kind, data: unknown, path = ""): ErrorObject[] {
   return errors;
 }
 
+/** The HSP fields that record the strand, per BLAST program, as in BLAST's XML2 output. */
+const strandFields = new Map<string, readonly ("queryStrand" | "hitStrand" | "queryFrame" | "hitFrame")[]>([
+  ["blastn", ["queryStrand", "hitStrand"]],
+  ["blastx", ["queryFrame"]],
+  ["tblastn", ["hitFrame"]],
+  ["tblastx", ["queryFrame", "hitFrame"]],
+]);
+
+/** BlastResult HSPs must have the strand or (non-zero) frame fields their program requires. */
+function strandErrors(kind: Kind, data: unknown): ErrorObject[] {
+  if (kind !== "BlastResult") return [];
+  const { program, hits = [] } = data as BetulaTypes["BlastResult"];
+  const errors: ErrorObject[] = [];
+  hits.forEach((hit, i) =>
+    hit.hsps.forEach((hsp, j) => {
+      for (const field of strandFields.get(program) ?? []) {
+        if (hsp[field]) continue;
+        errors.push({
+          instancePath: `/hits/${i}/hsps/${j}`,
+          schemaPath: "#/strand_required",
+          keyword: "strandRequired",
+          params: { program, field },
+          message: `${program} requires ${field}, and a frame can't be 0`,
+        });
+      }
+    }),
+  );
+  return errors;
+}
+
+/** The rules JSON Schema can't express. `data` must already have passed the schema. */
+function ruleErrors(kind: Kind, data: unknown): ErrorObject[] {
+  return [...intervalErrors(kind, data), ...strandErrors(kind, data)];
+}
+
 /** Type guard: true if `data` conforms to the `kind` schema. */
 export function is<K extends Kind>(kind: K, data: unknown): data is BetulaTypes[K] {
-  return validatorFor(kind)(data) && intervalErrors(kind, data).length === 0;
+  return validatorFor(kind)(data) && ruleErrors(kind, data).length === 0;
 }
 
 /** Validate already-decoded JSON, throwing `BetulaValidationError` if it doesn't conform. */
 export function parse<K extends Kind>(kind: K, data: unknown): BetulaTypes[K] {
   const validate = validatorFor(kind);
   if (!validate(data)) throw new BetulaValidationError(kind, validate.errors ?? []);
-  const errors = intervalErrors(kind, data);
+  const errors = ruleErrors(kind, data);
   if (errors.length > 0) throw new BetulaValidationError(kind, errors);
   return data as BetulaTypes[K];
 }

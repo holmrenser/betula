@@ -1,0 +1,83 @@
+{
+  "type": "blast-result",
+  "params": {
+    "matrix": "BLOSUM62",
+    "expect": 10,
+    "gapOpen": 11,
+    "gapExtend": 1,
+    "filter": "F",
+    "cbs": 2,
+    "queryGencode": 1
+  },
+  "program": "blastx",
+  "queryId": "Query_1",
+  "queryLen": 441,
+  "queryTitle": "m",
+  "hits": [
+    {
+      "name": "Homo sapiens",
+      "ancestors": [
+        1,
+        9606
+      ],
+      "accession": "hit_p",
+      "title": "test protein",
+      "taxid": 9606,
+      "saccver": "hit_p",
+      "members": [
+        {
+          "accession": "hit_p",
+          "title": "test protein",
+          "taxid": 9606,
+          "name": "Homo sapiens"
+        }
+      ],
+      "clusterSize": 1,
+      "percentIdentity": 74.31693989071039,
+      "queryCover": 82,
+      "num": 1,
+      "len": 120,
+      "hsps": [
+        {
+          "num": 1,
+          "bitScore": 244.973,
+          "score": 624,
+          "evalue": 2.99358e-90,
+          "identity": 120,
+          "positive": 120,
+          "queryFrom": 51,
+          "queryTo": 410,
+          "queryFrame": 0,
+          "hitFrom": 1,
+          "hitTo": 120,
+          "alignLen": 120,
+          "gaps": 0,
+          "qseq": "YTDAVSLSIV",
+          "hseq": "YTDAVSLSIV",
+          "midline": "YTDAVSLSIV"
+        }
+      ]
+    }
+  ],
+  "stat": {
+    "dbNum": 1,
+    "dbLen": 120,
+    "hspLen": 15,
+    "effSpace": 13860,
+    "kappa": 0.041,
+    "lambda": 0.267,
+    "entropy": 0.14
+  },
+  "version": "BLASTX 2.16.0+",
+  "db": "Dp",
+  "taxonomyTrees": [
+    {
+      "id": 9606,
+      "name": "Homo sapiens",
+      "ancestors": [
+        1,
+        9606
+      ]
+    }
+  ]
+}

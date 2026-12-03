@@ -1,0 +1,27 @@
+{
+  "type": "blast-result",
+  "params": {
+    "matrix": "BLOSUM62",
+    "expect": 1e-09,
+    "gapOpen": 11,
+    "gapExtend": 1,
+    "filter": "F",
+    "cbs": 2
+  },
+  "program": "blastp",
+  "queryId": "Query_1",
+  "queryLen": 30,
+  "queryTitle": "q",
+  "stat": {
+    "dbNum": 1,
+    "dbLen": 120,
+    "hspLen": 4,
+    "effSpace": 3016,
+    "kappa": 0.041,
+    "lambda": 0.267,
+    "entropy": 0.14
+  },
+  "version": "BLASTP 2.16.0+",
+  "db": "Dp",
+  "message": "No hits found"
+}

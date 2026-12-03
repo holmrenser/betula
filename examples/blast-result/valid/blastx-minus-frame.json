@@ -1,58 +1,118 @@
 {
   "type": "blast-result",
+  "params": {
+    "matrix": "BLOSUM62",
+    "expect": 10,
+    "gapOpen": 11,
+    "gapExtend": 1,
+    "filter": "F",
+    "cbs": 2,
+    "queryGencode": 1
+  },
   "program": "blastx",
-  "version": "BLAST 2.16.0+",
-  "db": "nr",
   "queryId": "Query_1",
   "queryLen": 441,
-  "queryTitle": "example query protein",
-  "stat": "",
-  "message": "",
+  "queryTitle": "m",
   "hits": [
     {
-      "accession": "WP_012345678",
-      "title": "hypothetical protein [Example species]",
-      "taxid": 1280,
-      "saccver": "WP_012345678.1",
-      "name": "Example species",
+      "name": "Homo sapiens",
+      "ancestors": [
+        1,
+        9606
+      ],
+      "accession": "hit_p",
+      "title": "test protein",
+      "taxid": 9606,
+      "saccver": "hit_p",
       "members": [
         {
-          "accession": "WP_012345678",
-          "title": "hypothetical protein",
-          "taxid": 1280,
-          "name": "Example species"
+          "accession": "hit_p",
+          "title": "test protein",
+          "taxid": 9606,
+          "name": "Homo sapiens"
         }
       ],
       "clusterSize": 1,
-      "queryCover": 81.6,
-      "percentIdentity": 100,
+      "percentIdentity": 74.31693989071039,
+      "queryCover": 82,
       "num": 1,
       "len": 120,
-      "ancestors": [
-        1,
-        2,
-        1224,
-        1236,
-        1280
-      ],
       "hsps": [
         {
           "num": 1,
-          "bitScore": 210.5,
-          "score": 540,
-          "evalue": 1e-65,
+          "bitScore": 244.973,
+          "score": 624,
+          "evalue": 2.99358e-90,
           "identity": 120,
-          "alignLen": 120,
+          "positive": 120,
           "queryFrom": 51,
           "queryTo": 410,
+          "queryFrame": -2,
           "hitFrom": 1,
           "hitTo": 120,
-          "qseq": "MST...",
-          "hseq": "MST...",
-          "midline": "MST...",
-          "queryFrame": -2,
-          "hitFrame": 0
+          "alignLen": 120,
+          "gaps": 0,
+          "qseq": "YTDAVSLSIVRISQALSIFGDQRNVAFRRPVALNGSGPFFFSTFGEQRLRVFTLVRGITLHLRLVIGPGFRDGTGSSCKVEPSVHGVVMGRMDGSWPPNEIDGMRNDLILVARRSCQTER",
+          "hseq": "YTDAVSLSIVRISQALSIFGDQRNVAFRRPVALNGSGPFFFSTFGEQRLRVFTLVRGITLHLRLVIGPGFRDGTGSSCKVEPSVHGVVMGRMDGSWPPNEIDGMRNDLILVARRSCQTER",
+          "midline": "YTDAVSLSIVRISQALSIFGDQRNVAFRRPVALNGSGPFFFSTFGEQRLRVFTLVRGITLHLRLVIGPGFRDGTGSSCKVEPSVHGVVMGRMDGSWPPNEIDGMRNDLILVARRSCQTER"
+        },
+        {
+          "num": 2,
+          "bitScore": 12.6974,
+          "score": 21,
+          "evalue": 2.44117,
+          "identity": 4,
+          "positive": 7,
+          "queryFrom": 130,
+          "queryTo": 171,
+          "queryFrame": 1,
+          "hitFrom": 82,
+          "hitTo": 95,
+          "alignLen": 14,
+          "gaps": 0,
+          "qseq": "PSIRPITTPCTEGS",
+          "hseq": "PSVHGVVMGRMDGS",
+          "midline": "PS+  +     +GS"
+        },
+        {
+          "num": 3,
+          "bitScore": 11.927,
+          "score": 19,
+          "evalue": 4.42879,
+          "identity": 12,
+          "positive": 16,
+          "queryFrom": 187,
+          "queryTo": 324,
+          "queryFrame": 1,
+          "hitFrom": 30,
+          "hitTo": 75,
+          "alignLen": 49,
+          "gaps": 6,
+          "qseq": "PVPSRNPGPITSLRWSVIPRTRVKTRSLCSPKVLKKN---GPDPLSATG",
+          "hseq": "PVALNGSGPFF---FSTFGEQRLRVFTLVRGITLHLRLVIGPGFRDGTG",
+          "midline": "PV     GP     +S     R++  +L     L      GP     TG"
         }
+      ]
+    }
+  ],
+  "stat": {
+    "dbNum": 1,
+    "dbLen": 120,
+    "hspLen": 15,
+    "effSpace": 13860,
+    "kappa": 0.041,
+    "lambda": 0.267,
+    "entropy": 0.14
+  },
+  "version": "BLASTX 2.16.0+",
+  "db": "Dp",
+  "taxonomyTrees": [
+    {
+      "id": 9606,
+      "name": "Homo sapiens",
+      "ancestors": [
+        1,
+        9606
       ]
     }
   ]

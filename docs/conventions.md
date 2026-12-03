@@ -29,23 +29,40 @@ site or a cut site): every interval covers at least one base. GFF3 writes such a
 as a one-base feature, so copying them changes their meaning. None of the current consumers need
 zero-length intervals; supporting them would be a schema change.
 
+(blast-coordinates)=
 ## BLAST coordinates
 
-`blast-result` copies coordinates and frames from BLAST's XML output (`-outfmt 5`) for every program
-(blastn, blastp, blastx, tblastn, tblastx). They are 1-based and inclusive, in nucleotides for a
-nucleotide sequence (also when translated) and amino acids for a protein. The `start <= end` rule
-does not apply. Checked against BLAST+ 2.16.0:
+`blast-result` follows BLAST's XML2 output (`-outfmt 16`), with keys in camelCase, for blastn, blastp,
+blastx, tblastn and tblastx. Coordinates are 1-based and inclusive, in nucleotides for a nucleotide
+sequence (also when translated) and amino acids for a protein. The `start <= end` rule does not
+apply. Checked against BLAST+ 2.16.0:
 
-| Program | Minus strand |
-|---|---|
-| blastn | `hitFrom > hitTo`, and `hitFrame: -1` |
-| blastx, tblastx (query) | `queryFrom <= queryTo`; `queryFrame` is negative |
-| tblastn, tblastx (subject) | `hitFrom <= hitTo`; `hitFrame` is negative |
-| blastp | no strand; both frames are 0 |
+| Program | Strand fields | Minus strand |
+|---|---|---|
+| blastn | `queryStrand`, `hitStrand` (`Plus` or `Minus`) | `hitStrand: "Minus"`, and `hitFrom > hitTo` |
+| blastp | none | |
+| blastx | `queryFrame` | `queryFrame` is negative; `queryFrom <= queryTo` |
+| tblastn | `hitFrame` | `hitFrame` is negative; `hitFrom <= hitTo` |
+| tblastx | `queryFrame`, `hitFrame` | the frame is negative; `from <= to` on both |
 
-Both frames are required: for translated searches they are the only record of the strand. Tabular output (`-outfmt 6`) differs: it swaps from and to on the minus strand for
-translated searches too. When converting from it, sort each translated pair and keep the frames (request the
-`qframe` and `sframe` columns); its frames for blastp are 1, so write 0.
+The fields in the second column are required for that program, and a required frame can't be 0.
+Other programs have no strand rule. When converting from other output formats:
+
+- **`-outfmt 5`** (XML) has the same coordinates, but writes both frames for every program. For
+  blastn, turn frames 1 and -1 into `Plus` and `Minus`; drop frames of 0.
+- **`-outfmt 6`** (tabular) swaps from and to on the minus strand for translated searches too. Sort
+  each translated pair and keep its frame (request the `qframe` and `sframe` columns); for blastn, use
+  `sstrand`. Its frames for blastp are 1; drop them.
+
+When there are no hits, XML2 gives a `message` ("No hits found") and `hits` is absent or empty. `stat` and `params`
+are XML2's `Statistics` and `Parameters` elements, without the wrapper. XML holds only text, so a
+parser must convert numbers.
+
+## Tree branch lengths
+
+`length` is optional, as in Newick. Leave it out when it is unknown or doesn't apply, such as at the
+root or in a topology-only tree; don't write 0, which means a branch of zero length. Negative
+lengths are allowed, because neighbor-joining can produce them.
 
 ## Absent values
 
@@ -73,6 +90,7 @@ language, you must also implement the rules.
 | Schemas | Rule |
 |---|---|
 | `annotation` (every node, including `children`), `core/location` | `start <= end` |
+| `blast-result` (every HSP) | the [strand fields](#blast-coordinates) its `program` requires are present, and required frames are not 0 |
 
 To test an implementation, run the fixtures in `examples/<name>/`:
 

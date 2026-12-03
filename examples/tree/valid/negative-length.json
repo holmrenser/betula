@@ -1,0 +1,15 @@
+{
+  "name": "",
+  "children": [
+    {
+      "name": "A",
+      "length": -0.1,
+      "children": []
+    },
+    {
+      "name": "B",
+      "length": 0.2,
+      "children": []
+    }
+  ]
+}
