@@ -5,16 +5,23 @@ below); this changelog tracks the schema set as a whole.
 
 ## Unreleased
 
-- **Breaking.** `blast-result` HSPs now require `queryFrame` and `hitFrame`, copied from BLAST's XML
-  output (0 for protein), and the coordinates are documented as BLAST's XML convention for every
-  program. Without the frames, the strand of a translated search was lost.
+- **Breaking.** `blast-result` follows BLAST's XML2 output (`-outfmt 16`), which blastserver parses:
+  - HSPs gain optional `queryFrame`, `hitFrame`, `queryStrand`, `hitStrand`, `positive` and `gaps`.
+    Bindings reject HSPs without the strand or frame fields their `program` requires, a rule of the
+    Conventions page.
+  - `stat` is an object (`BlastStatistics`) instead of a string, and there is an optional `params`
+    (`BlastParameters`).
+  - `hits` and `message` are optional: XML2 has a message only when it has something to report, and
+    no hits when nothing was found.
+- `tree` nodes may omit `length` (absent means unknown, not 0), and negative lengths are allowed.
+  Not breaking for documents, but the `length` type becomes optional in all three bindings.
 - **Breaking for Python.** `parse` and `parse_json` now reject explicit `null` for optional fields,
   as the schemas, TypeScript, and Rust already did. New `dump_json` writes conforming JSON; plain
   `model_dump_json()` writes absent fields as `null`.
 - Added an optional `metadata` field (`core/metadata`) to `sequence` (all variants), `alignment`
   (wrapped form only; a bare array has nowhere to put it), `tree` (every node), `distance-matrix`,
   and `blast-result`. `annotation` keeps `attributes`, GFF3 column 9.
-- **Breaking.** Bindings now reject `start > end` on `annotation` (children included) and `location`, which
+- **Breaking** in Python, TypeScript, and Rust. Bindings now reject `start > end` on `annotation` (children included) and `location`, which
   JSON Schema can't express. Fixtures
   for it live in `examples/<name>/invalid-rules/`, which the schema accepts and bindings reject. Docs gain a Conventions page: coordinates are
   1-based inclusive (GFF3), with a conversion table for BED and ranges, and zero-length intervals

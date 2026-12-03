@@ -1,0 +1,82 @@
+{
+  "type": "blast-result",
+  "params": {
+    "matrix": "BLOSUM62",
+    "expect": 10,
+    "gapOpen": 11,
+    "gapExtend": 1,
+    "filter": "F",
+    "cbs": 2,
+    "dbGencode": 1
+  },
+  "program": "tblastn",
+  "queryId": "Query_1",
+  "queryLen": 120,
+  "queryTitle": "p",
+  "hits": [
+    {
+      "name": "Homo sapiens",
+      "ancestors": [
+        1,
+        9606
+      ],
+      "accession": "hit_m",
+      "title": "t",
+      "taxid": 9606,
+      "saccver": "hit_m",
+      "members": [
+        {
+          "accession": "hit_m",
+          "title": "t",
+          "taxid": 9606,
+          "name": "Homo sapiens"
+        }
+      ],
+      "clusterSize": 1,
+      "percentIdentity": 100,
+      "queryCover": 100,
+      "num": 1,
+      "len": 441,
+      "hsps": [
+        {
+          "num": 1,
+          "bitScore": 244.973,
+          "score": 624,
+          "evalue": 3.11696e-90,
+          "identity": 120,
+          "positive": 120,
+          "queryFrom": 1,
+          "queryTo": 120,
+          "hitFrom": 51,
+          "hitTo": 410,
+          "alignLen": 120,
+          "gaps": 0,
+          "qseq": "YTDAVSLSIV",
+          "hseq": "YTDAVSLSIV",
+          "midline": "YTDAVSLSIV"
+        }
+      ]
+    }
+  ],
+  "stat": {
+    "dbNum": 1,
+    "dbLen": 441,
+    "hspLen": 15,
+    "effSpace": 13860,
+    "kappa": 0.041,
+    "lambda": 0.267,
+    "entropy": 0.14
+  },
+  "version": "TBLASTN 2.16.0+",
+  "db": "Dm",
+  "taxonomyTrees": [
+    {
+      "id": 9606,
+      "name": "Homo sapiens",
+      "ancestors": [
+        1,
+        9606
+      ]
+    }
+  ]
+}

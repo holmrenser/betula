@@ -82,7 +82,7 @@ are pinned so output is reproducible.
   react-bio-viz, acacia) omits the discriminator and validates as the plain
   unconstrained shape.
 - **`tree`** — a phylogenetic (or other hierarchical) tree node:
-  `{ type?, id?, name, length, children }`. `name` carries the raw label as
+  `{ type?, id?, name, length?, children, metadata? }`. `name` carries the raw label as
   produced by the source (a leaf name, or an internal-node label such as a
   bootstrap value or a composite support string like IQ-TREE's `"95.3/88"`)
   so it can be round-tripped; `id` is optional since not every producer
@@ -98,8 +98,8 @@ are pinned so output is reproducible.
   discriminator.
 - **`distance-matrix`** — a pairwise distance matrix:
   `{ type?, labels, matrix, labelNames? }`.
-- **`blast-result`** — a full BLAST search result matching blastserver's
-  parsed-XML shape: hit-level, with nested HSPs (`$defs.Hsp`), cluster
+- **`blast-result`** — a full BLAST search result following BLAST's XML2
+  output as parsed by blastserver: hit-level, with nested HSPs (`$defs.Hsp`), cluster
   members (`$defs.HitMember`), and an optional taxonomy forest
   (`$defs.TaxonomyNode`). react-bio-viz's flattened single-row-per-hit
   visualization shape is a derived view of this, not a separate wire format.

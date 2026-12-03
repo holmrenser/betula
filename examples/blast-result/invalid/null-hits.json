@@ -1,0 +1,37 @@
+{
+  "type": "blast-result",
+  "params": {
+    "matrix": "BLOSUM62",
+    "expect": 10,
+    "gapOpen": 11,
+    "gapExtend": 1,
+    "filter": "F",
+    "cbs": 2
+  },
+  "program": "blastp",
+  "queryId": "Query_1",
+  "queryLen": 120,
+  "queryTitle": "p",
+  "hits": null,
+  "stat": {
+    "dbNum": 1,
+    "dbLen": 120,
+    "hspLen": 13,
+    "effSpace": 11449,
+    "kappa": 0.041,
+    "lambda": 0.267,
+    "entropy": 0.14
+  },
+  "version": "BLASTP 2.16.0+",
+  "db": "Dp",
+  "taxonomyTrees": [
+    {
+      "id": 9606,
+      "name": "Homo sapiens",
+      "ancestors": [
+        1,
+        9606
+      ]
+    }
+  ]
+}

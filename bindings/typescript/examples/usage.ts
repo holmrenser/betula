@@ -33,7 +33,7 @@ assert.equal(describe(parse("Sequence", { type: "rna-sequence", identifier: "s2"
 assert.equal(describe(untyped), "s1: unknown alphabet");
 
 // is() is a type guard for branching instead of throwing.
-const maybeTree: unknown = { name: "A", length: -1, children: [] };
+const maybeTree: unknown = { name: "A", length: "x", children: [] };
 assert.equal(is("Tree", maybeTree), false);
 
 // Invalid data throws BetulaValidationError, carrying the kind and ajv's errors.

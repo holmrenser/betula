@@ -37,7 +37,7 @@ fn main() -> Result<(), betula_schema::Error> {
     }
 
     // validate() checks a Value without deserializing it.
-    assert!(betula_schema::validate::<Tree>(&json!({"name": "A", "length": -1, "children": []})).is_err());
+    assert!(betula_schema::validate::<Tree>(&json!({"name": "A", "length": "x", "children": []})).is_err());
 
     // Serialize with serde as usual.
     let text = serde_json::to_string(&tree).map_err(betula_schema::Error::Json)?;

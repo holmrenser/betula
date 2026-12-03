@@ -10,7 +10,7 @@
 //!     betula_schema::parse_str(r#"{"name": "A", "length": 0.1, "children": []}"#).unwrap();
 //! assert_eq!(tree.name, "A");
 //!
-//! assert!(betula_schema::parse_str::<betula_schema::Tree>(r#"{"name": "A", "length": -1, "children": []}"#).is_err());
+//! assert!(betula_schema::parse_str::<betula_schema::Tree>(r#"{"name": "A", "length": "x", "children": []}"#).is_err());
 //! ```
 
 extern crate self as betula_schema;
@@ -48,7 +48,7 @@ pub trait Kind: DeserializeOwned {
 /// Why parsing failed.
 ///
 /// ```
-/// match betula_schema::parse_str::<betula_schema::Tree>(r#"{"name": "A", "length": -1, "children": []}"#) {
+/// match betula_schema::parse_str::<betula_schema::Tree>(r#"{"name": "A", "length": "x", "children": []}"#) {
 ///     Err(betula_schema::Error::Invalid { kind, errors }) => {
 ///         assert_eq!(kind, "Tree");
 ///         assert!(errors[0].starts_with("/length"));
@@ -106,6 +106,35 @@ fn interval_errors(kind: &str, value: &Value, path: &str, errors: &mut Vec<Strin
     }
 }
 
+/// The HSP fields that record the strand, per BLAST program, as in BLAST's XML2 output.
+fn strand_fields(program: &str) -> &'static [&'static str] {
+    match program {
+        "blastn" => &["queryStrand", "hitStrand"],
+        "blastx" => &["queryFrame"],
+        "tblastn" => &["hitFrame"],
+        "tblastx" => &["queryFrame", "hitFrame"],
+        _ => &[],
+    }
+}
+
+/// BlastResult HSPs must have the strand or (non-zero) frame fields their program requires.
+fn strand_errors(kind: &str, value: &Value, errors: &mut Vec<String>) {
+    if kind != "BlastResult" {
+        return;
+    }
+    let program = value["program"].as_str().unwrap_or_default();
+    for (i, hit) in value["hits"].as_array().into_iter().flatten().enumerate() {
+        for (j, hsp) in hit["hsps"].as_array().into_iter().flatten().enumerate() {
+            for field in strand_fields(program) {
+                // as_f64 because JSON Schema counts 0.0 as an integer too
+                if hsp[field].is_null() || hsp[field].as_f64() == Some(0.0) {
+                    errors.push(format!("/hits/{i}/hsps/{j}: {program} requires {field}, and a frame can't be 0"));
+                }
+            }
+        }
+    }
+}
+
 /// Check `value` against the schema for `T` without deserializing it.
 ///
 /// ```
@@ -121,6 +150,7 @@ pub fn validate<T: Kind>(value: &Value) -> Result<(), Error> {
     let mut errors = errors;
     if errors.is_empty() {
         interval_errors(T::NAME, value, "", &mut errors);
+        strand_errors(T::NAME, value, &mut errors);
     }
     if errors.is_empty() {
         Ok(())

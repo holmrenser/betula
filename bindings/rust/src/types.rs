@@ -365,15 +365,78 @@ impl ::std::convert::From<::serde_json::Value> for Betula {
         Self(value)
     }
 }
-#[doc = "A full BLAST search result, matching blastserver's parsed-XML shape: hit-level, with nested HSPs and taxonomy/cluster enrichment. react-bio-viz's flattened single-row-per-hit visualization shape is a derived view of this, not a separate wire format. Numeric fields here are typed as numbers; blastserver's raw XML parse currently yields numeric strings and must cast before serializing against this schema."]
+#[doc = "XML2 Parameters, with keys in camelCase. Which are present depends on the program."]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct BlastParameters {
+    #[serde(
+        rename = "bl2seqMode",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub bl2seq_mode: ::std::option::Option<::std::string::String>,
+    #[doc = "Composition-based statistics."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub cbs: ::std::option::Option<i64>,
+    #[serde(
+        rename = "dbGencode",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub db_gencode: ::std::option::Option<i64>,
+    #[serde(
+        rename = "entrezQuery",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub entrez_query: ::std::option::Option<::std::string::String>,
+    pub expect: f64,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub filter: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "gapExtend",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gap_extend: ::std::option::Option<i64>,
+    #[serde(
+        rename = "gapOpen",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub gap_open: ::std::option::Option<i64>,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub include: ::std::option::Option<f64>,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub matrix: ::std::option::Option<::std::string::String>,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub pattern: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "queryGencode",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub query_gencode: ::std::option::Option<i64>,
+    #[serde(
+        rename = "scMatch",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sc_match: ::std::option::Option<i64>,
+    #[serde(
+        rename = "scMismatch",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub sc_mismatch: ::std::option::Option<i64>,
+}
+#[doc = "A full BLAST search result, following BLAST's XML2 output (-outfmt 16) as parsed by blastserver: hit-level, with nested HSPs and taxonomy/cluster enrichment. react-bio-viz's flattened single-row-per-hit visualization shape is a derived view of this, not a separate wire format. Numeric fields here are typed as numbers; blastserver's raw XML parse currently yields numeric strings and must cast before serializing against this schema."]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct BlastResult {
     pub db: ::std::string::String,
+    #[doc = "Absent or empty if there are no hits."]
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub hits: ::std::vec::Vec<Hit>,
-    pub message: ::std::string::String,
+    #[doc = "XML2 message, e.g. \"No hits found\". Absent if BLAST reported none."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub message: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub metadata: ::std::option::Option<Metadata>,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub params: ::std::option::Option<BlastParameters>,
     pub program: ::std::string::String,
     #[serde(rename = "queryId")]
     pub query_id: Identifier,
@@ -381,7 +444,7 @@ pub struct BlastResult {
     pub query_len: ::std::num::NonZeroU64,
     #[serde(rename = "queryTitle")]
     pub query_title: ::std::string::String,
-    pub stat: ::std::string::String,
+    pub stat: BlastStatistics,
     #[serde(
         rename = "taxonomyTrees",
         default,
@@ -442,6 +505,35 @@ impl ::std::convert::TryFrom<::std::string::String> for BlastResultType {
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         value.parse()
     }
+}
+#[doc = "XML2 Statistics, with keys in camelCase."]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct BlastStatistics {
+    #[doc = "Total length of the database."]
+    #[serde(
+        rename = "dbLen",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub db_len: ::std::option::Option<u64>,
+    #[doc = "Number of sequences in the database."]
+    #[serde(
+        rename = "dbNum",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub db_num: ::std::option::Option<u64>,
+    #[doc = "Effective search space."]
+    #[serde(rename = "effSpace")]
+    pub eff_space: i64,
+    #[doc = "BLAST writes -1 if it could not be calculated."]
+    pub entropy: f64,
+    #[doc = "Length adjustment."]
+    #[serde(rename = "hspLen")]
+    pub hsp_len: i64,
+    #[doc = "Karlin-Altschul K. BLAST writes -1 if it could not be calculated."]
+    pub kappa: f64,
+    #[doc = "Karlin-Altschul lambda. BLAST writes -1 if it could not be calculated."]
+    pub lambda: f64,
 }
 #[doc = "A pairwise distance matrix, shared by react-bio-viz and acacia (via @holmrenser/nj's DistanceResult). Squareness, symmetry, and a zero diagonal are semantic constraints, not checked structurally by this schema."]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
@@ -668,30 +760,152 @@ pub struct Hsp {
     #[serde(rename = "bitScore")]
     pub bit_score: f64,
     pub evalue: f64,
-    #[doc = "BLAST XML Hsp_hit-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand."]
-    #[serde(rename = "hitFrame")]
-    pub hit_frame: i64,
-    #[doc = "BLAST XML Hsp_hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame."]
+    #[doc = "XML2 gaps: number of gap positions."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub gaps: ::std::option::Option<u64>,
+    #[doc = "XML2 hit-frame: reading frame, negative on the minus strand. Required, and not 0, for tblastn and tblastx, where it is the only record of the subject strand; other programs omit it."]
+    #[serde(
+        rename = "hitFrame",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub hit_frame: ::std::option::Option<i64>,
+    #[doc = "XML2 hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame."]
     #[serde(rename = "hitFrom")]
     pub hit_from: ::std::num::NonZeroU64,
-    #[doc = "BLAST XML Hsp_hit-to. See hitFrom."]
+    #[doc = "XML2 hit-strand. Required for blastn; other programs omit it."]
+    #[serde(
+        rename = "hitStrand",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub hit_strand: ::std::option::Option<HspHitStrand>,
+    #[doc = "XML2 hit-to. See hitFrom."]
     #[serde(rename = "hitTo")]
     pub hit_to: ::std::num::NonZeroU64,
     pub hseq: ::std::string::String,
     pub identity: u64,
     pub midline: ::std::string::String,
     pub num: ::std::num::NonZeroU64,
+    #[doc = "XML2 positive: number of positive-scoring positions. blastn omits it."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub positive: ::std::option::Option<u64>,
     pub qseq: ::std::string::String,
-    #[doc = "BLAST XML Hsp_query-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand."]
-    #[serde(rename = "queryFrame")]
-    pub query_frame: i64,
-    #[doc = "BLAST XML Hsp_query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated)."]
+    #[doc = "XML2 query-frame: reading frame, negative on the minus strand. Required, and not 0, for blastx and tblastx, where it is the only record of the query strand; other programs omit it."]
+    #[serde(
+        rename = "queryFrame",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub query_frame: ::std::option::Option<i64>,
+    #[doc = "XML2 query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated)."]
     #[serde(rename = "queryFrom")]
     pub query_from: ::std::num::NonZeroU64,
-    #[doc = "BLAST XML Hsp_query-to. See queryFrom."]
+    #[doc = "XML2 query-strand. Required for blastn; other programs omit it."]
+    #[serde(
+        rename = "queryStrand",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub query_strand: ::std::option::Option<HspQueryStrand>,
+    #[doc = "XML2 query-to. See queryFrom."]
     #[serde(rename = "queryTo")]
     pub query_to: ::std::num::NonZeroU64,
     pub score: f64,
+}
+#[doc = "XML2 hit-strand. Required for blastn; other programs omit it."]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum HspHitStrand {
+    Plus,
+    Minus,
+}
+impl ::std::fmt::Display for HspHitStrand {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Plus => f.write_str("Plus"),
+            Self::Minus => f.write_str("Minus"),
+        }
+    }
+}
+impl ::std::str::FromStr for HspHitStrand {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "Plus" => Ok(Self::Plus),
+            "Minus" => Ok(Self::Minus),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for HspHitStrand {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for HspHitStrand {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+#[doc = "XML2 query-strand. Required for blastn; other programs omit it."]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum HspQueryStrand {
+    Plus,
+    Minus,
+}
+impl ::std::fmt::Display for HspQueryStrand {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Plus => f.write_str("Plus"),
+            Self::Minus => f.write_str("Minus"),
+        }
+    }
+}
+impl ::std::str::FromStr for HspQueryStrand {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "Plus" => Ok(Self::Plus),
+            "Minus" => Ok(Self::Minus),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for HspQueryStrand {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for HspQueryStrand {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
 }
 #[doc = "A short, stable identifier/label string: a sequence identifier, a GFF3 feature ID, a BLAST accession, etc."]
 #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -1074,8 +1288,9 @@ pub struct Tree {
     #[doc = "Optional node identifier. Not every producer assigns one at parse time (acacia/iqtreeserver derive ids separately); consumers must not assume it is present."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub id: ::std::option::Option<TreeId>,
-    #[doc = "Branch length leading to this node."]
-    pub length: f64,
+    #[doc = "Branch length leading to this node. Absent if unknown or not applicable (e.g. the root, or a topology-only tree); absent does not mean 0. May be negative: neighbor-joining can produce negative lengths."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub length: ::std::option::Option<f64>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub metadata: ::std::option::Option<Metadata>,
     #[doc = "Raw node label: a leaf name, or an internal-node label such as a bootstrap value or support string (e.g. picea's \"0.989\", IQ-TREE's \"95.3/88\"). Kept as the original string for round-tripping; parse further only if you know the producer's convention."]

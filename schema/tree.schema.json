@@ -18,9 +18,8 @@
       "type": "string"
     },
     "length": {
-      "description": "Branch length leading to this node.",
-      "type": "number",
-      "minimum": 0
+      "description": "Branch length leading to this node. Absent if unknown or not applicable (e.g. the root, or a topology-only tree); absent does not mean 0. May be negative: neighbor-joining can produce negative lengths.",
+      "type": "number"
     },
     "children": {
       "description": "Child nodes. Empty array for a leaf.",
@@ -29,6 +28,6 @@
     },
     "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.6.0/schema.json" }
   },
-  "required": ["name", "length", "children"],
+  "required": ["name", "children"],
   "additionalProperties": false
 }

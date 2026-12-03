@@ -6,8 +6,15 @@
   "queryId": "Query_1",
   "queryLen": 120,
   "queryTitle": "example query protein",
-  "stat": "",
-  "message": "",
+  "stat": {
+    "dbNum": 1,
+    "dbLen": 120,
+    "hspLen": 13,
+    "effSpace": 11449,
+    "kappa": 0.041,
+    "lambda": 0.267,
+    "entropy": 0.14
+  },
   "hits": [
     {
       "accession": "WP_012345678",
@@ -49,9 +56,7 @@
           "hitTo": 118,
           "qseq": "MST...",
           "hseq": "MST...",
-          "midline": "MST...",
-          "queryFrame": 0,
-          "hitFrame": 0
+          "midline": "MST..."
         }
       ]
     }

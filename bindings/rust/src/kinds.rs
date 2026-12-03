@@ -3,7 +3,9 @@
 impl_kinds! {
     Alignment,
     Annotation,
+    BlastParameters,
     BlastResult,
+    BlastStatistics,
     DistanceMatrix,
     DnaAlphabet,
     DnaSequence,

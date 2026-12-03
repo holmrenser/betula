@@ -110,7 +110,7 @@ fn schema_snippets() {
         ("sequence-reference.json", "core/sequence-reference/valid/simple.json"),
         ("distance-matrix.json", "distance-matrix/valid/simple.json"),
         ("sequence.json", "sequence/valid/dna-with-ambiguity-and-gaps.json"),
-        ("tree.json", "tree/valid/with-id-and-support.json"),
+        ("tree.json", "tree/valid/negative-length.json"),
     ];
     for (file, fixture) in fixtures {
         std::fs::copy(examples.join(fixture), dir.join(file)).unwrap();

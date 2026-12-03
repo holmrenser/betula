@@ -169,7 +169,32 @@ attributes: Metadata
 children: Annotation[]
 }
 /**
- * A full BLAST search result, matching blastserver's parsed-XML shape: hit-level, with nested HSPs and taxonomy/cluster enrichment. react-bio-viz's flattened single-row-per-hit visualization shape is a derived view of this, not a separate wire format. Numeric fields here are typed as numbers; blastserver's raw XML parse currently yields numeric strings and must cast before serializing against this schema.
+ * XML2 Parameters, with keys in camelCase. Which are present depends on the program.
+ * 
+ * This interface was referenced by `Betula`'s JSON-Schema
+ * via the `definition` "BlastParameters".
+ */
+export interface BlastParameters {
+matrix?: string
+expect: number
+include?: number
+scMatch?: number
+scMismatch?: number
+gapOpen?: number
+gapExtend?: number
+filter?: string
+pattern?: string
+entrezQuery?: string
+/**
+ * Composition-based statistics.
+ */
+cbs?: number
+queryGencode?: number
+dbGencode?: number
+bl2seqMode?: string
+}
+/**
+ * A full BLAST search result, following BLAST's XML2 output (-outfmt 16) as parsed by blastserver: hit-level, with nested HSPs and taxonomy/cluster enrichment. react-bio-viz's flattened single-row-per-hit visualization shape is a derived view of this, not a separate wire format. Numeric fields here are typed as numbers; blastserver's raw XML parse currently yields numeric strings and must cast before serializing against this schema.
  * 
  * This interface was referenced by `Betula`'s JSON-Schema
  * via the `definition` "BlastResult".
@@ -185,9 +210,16 @@ db: string
 queryId: Identifier
 queryLen: number
 queryTitle: string
-hits: Hit[]
-stat: string
-message: string
+/**
+ * Absent or empty if there are no hits.
+ */
+hits?: Hit[]
+stat: BlastStatistics
+params?: BlastParameters
+/**
+ * XML2 message, e.g. "No hits found". Absent if BLAST reported none.
+ */
+message?: string
 taxonomyTrees?: TaxonomyNode[]
 metadata?: Metadata
 }
@@ -246,32 +278,84 @@ evalue: number
 identity: number
 alignLen: number
 /**
- * BLAST XML Hsp_query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated).
+ * XML2 query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated).
  */
 queryFrom: number
 /**
- * BLAST XML Hsp_query-to. See queryFrom.
+ * XML2 query-to. See queryFrom.
  */
 queryTo: number
 /**
- * BLAST XML Hsp_hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame.
+ * XML2 hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame.
  */
 hitFrom: number
 /**
- * BLAST XML Hsp_hit-to. See hitFrom.
+ * XML2 hit-to. See hitFrom.
  */
 hitTo: number
 qseq: string
 hseq: string
 midline: string
 /**
- * BLAST XML Hsp_query-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand.
+ * XML2 query-frame: reading frame, negative on the minus strand. Required, and not 0, for blastx and tblastx, where it is the only record of the query strand; other programs omit it.
  */
-queryFrame: number
+queryFrame?: number
 /**
- * BLAST XML Hsp_hit-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand.
+ * XML2 hit-frame: reading frame, negative on the minus strand. Required, and not 0, for tblastn and tblastx, where it is the only record of the subject strand; other programs omit it.
  */
-hitFrame: number
+hitFrame?: number
+/**
+ * XML2 query-strand. Required for blastn; other programs omit it.
+ */
+queryStrand?: ("Plus" | "Minus")
+/**
+ * XML2 hit-strand. Required for blastn; other programs omit it.
+ */
+hitStrand?: ("Plus" | "Minus")
+/**
+ * XML2 positive: number of positive-scoring positions. blastn omits it.
+ */
+positive?: number
+/**
+ * XML2 gaps: number of gap positions.
+ */
+gaps?: number
+}
+/**
+ * XML2 Statistics, with keys in camelCase.
+ * 
+ * This interface was referenced by `Betula`'s JSON-Schema
+ * via the `definition` "BlastStatistics".
+ */
+export interface BlastStatistics {
+/**
+ * Number of sequences in the database.
+ */
+dbNum?: number
+/**
+ * Total length of the database.
+ */
+dbLen?: number
+/**
+ * Length adjustment.
+ */
+hspLen: number
+/**
+ * Effective search space.
+ */
+effSpace: number
+/**
+ * Karlin-Altschul K. BLAST writes -1 if it could not be calculated.
+ */
+kappa: number
+/**
+ * Karlin-Altschul lambda. BLAST writes -1 if it could not be calculated.
+ */
+lambda: number
+/**
+ * BLAST writes -1 if it could not be calculated.
+ */
+entropy: number
 }
 /**
  * This interface was referenced by `Betula`'s JSON-Schema
@@ -350,9 +434,9 @@ id?: (string | number)
  */
 name: string
 /**
- * Branch length leading to this node.
+ * Branch length leading to this node. Absent if unknown or not applicable (e.g. the root, or a topology-only tree); absent does not mean 0. May be negative: neighbor-joining can produce negative lengths.
  */
-length: number
+length?: number
 /**
  * Child nodes. Empty array for a leaf.
  */
@@ -364,7 +448,9 @@ metadata?: Metadata
 export interface BetulaTypes {
   Alignment: Alignment;
   Annotation: Annotation;
+  BlastParameters: BlastParameters;
   BlastResult: BlastResult;
+  BlastStatistics: BlastStatistics;
   DistanceMatrix: DistanceMatrix;
   DnaAlphabet: DnaAlphabet;
   DnaSequence: DnaSequence;

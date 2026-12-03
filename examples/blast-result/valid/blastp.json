@@ -1,0 +1,81 @@
+{
+  "type": "blast-result",
+  "params": {
+    "matrix": "BLOSUM62",
+    "expect": 10,
+    "gapOpen": 11,
+    "gapExtend": 1,
+    "filter": "F",
+    "cbs": 2
+  },
+  "program": "blastp",
+  "queryId": "Query_1",
+  "queryLen": 120,
+  "queryTitle": "p",
+  "hits": [
+    {
+      "name": "Homo sapiens",
+      "ancestors": [
+        1,
+        9606
+      ],
+      "accession": "hit_p",
+      "title": "test protein",
+      "taxid": 9606,
+      "saccver": "hit_p",
+      "members": [
+        {
+          "accession": "hit_p",
+          "title": "test protein",
+          "taxid": 9606,
+          "name": "Homo sapiens"
+        }
+      ],
+      "clusterSize": 1,
+      "percentIdentity": 100,
+      "queryCover": 100,
+      "num": 1,
+      "len": 120,
+      "hsps": [
+        {
+          "num": 1,
+          "bitScore": 243.817,
+          "score": 621,
+          "evalue": 2.47109e-90,
+          "identity": 120,
+          "positive": 120,
+          "queryFrom": 1,
+          "queryTo": 120,
+          "hitFrom": 1,
+          "hitTo": 120,
+          "alignLen": 120,
+          "gaps": 0,
+          "qseq": "YTDAVSLSIVRISQALSIFGDQRNVAFRRPVALNGSGPFFFSTFGEQRLRVFTLVRGITLHLRLVIGPGFRDGTGSSCKVEPSVHGVVMGRMDGSWPPNEIDGMRNDLILVARRSCQTER",
+          "hseq": "YTDAVSLSIVRISQALSIFGDQRNVAFRRPVALNGSGPFFFSTFGEQRLRVFTLVRGITLHLRLVIGPGFRDGTGSSCKVEPSVHGVVMGRMDGSWPPNEIDGMRNDLILVARRSCQTER",
+          "midline": "YTDAVSLSIVRISQALSIFGDQRNVAFRRPVALNGSGPFFFSTFGEQRLRVFTLVRGITLHLRLVIGPGFRDGTGSSCKVEPSVHGVVMGRMDGSWPPNEIDGMRNDLILVARRSCQTER"
+        }
+      ]
+    }
+  ],
+  "stat": {
+    "dbNum": 1,
+    "dbLen": 120,
+    "hspLen": 13,
+    "effSpace": 11449,
+    "kappa": 0.041,
+    "lambda": 0.267,
+    "entropy": 0.14
+  },
+  "version": "BLASTP 2.16.0+",
+  "db": "Dp",
+  "taxonomyTrees": [
+    {
+      "id": 9606,
+      "name": "Homo sapiens",
+      "ancestors": [
+        1,
+        9606
+      ]
+    }
+  ]
+}
