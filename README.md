@@ -139,6 +139,6 @@ npm run docs         # static build into docs/_build/html, as CI does
 ```
 
 `npm run docs` (`scripts/build_docs.sh`) fails on any mystmd warning, e.g. a
-broken cross-reference or a missing included file: mystmd 1.11's own
+broken cross-reference or a missing included file: mystmd 1.15's own
 `--strict` only fails on errors. CI builds the site on every PR and deploys
 it from `main`.

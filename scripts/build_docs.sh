@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the docs site into docs/_build/html with mystmd.
 #
-# mystmd 1.11's --strict only fails on errors, not warnings, so a broken
+# mystmd 1.15's --strict only fails on errors, not warnings, so a broken
 # internal link would still produce a "successful" build. Fail on any
 # warning here instead. Set BASE_URL (e.g. /betula) when deploying under a
 # subpath.

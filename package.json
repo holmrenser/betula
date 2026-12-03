@@ -11,6 +11,6 @@
   },
   "devDependencies": {
     "ajv": "^8.17.1",
-    "mystmd": "1.11.0"
+    "mystmd": "1.15.0"
   }
 }
