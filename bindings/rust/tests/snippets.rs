@@ -100,7 +100,7 @@ fn schema_snippets() {
     let fixtures = [
         ("alignment.json", "alignment/valid/simple.json"),
         ("annotation.json", "annotation/valid/gene-with-mrna.json"),
-        ("blast-result.json", "blast-result/valid/simple.json"),
+        ("blast-result.json", "blast-result/valid/blastn-minus-strand.json"),
         ("dna-alphabet.json", "core/dna-alphabet/valid/ambiguity-codes.json"),
         ("identifier.json", "core/identifier/valid/simple.json"),
         ("location.json", "core/location/valid/simple.json"),

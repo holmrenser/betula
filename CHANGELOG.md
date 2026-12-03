@@ -5,6 +5,9 @@ below); this changelog tracks the schema set as a whole.
 
 ## Unreleased
 
+- **Breaking.** `blast-result` HSPs now require `queryFrame` and `hitFrame`, copied from BLAST's XML
+  output (0 for protein), and the coordinates are documented as BLAST's XML convention for every
+  program. Without the frames, the strand of a translated search was lost.
 - **Breaking for Python.** `parse` and `parse_json` now reject explicit `null` for optional fields,
   as the schemas, TypeScript, and Rust already did. New `dump_json` writes conforming JSON; plain
   `model_dump_json()` writes absent fields as `null`.

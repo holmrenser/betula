@@ -40,13 +40,35 @@ class Hsp(BaseModel):
     evalue: float = Field(..., ge=0.0)
     identity: int = Field(..., ge=0)
     alignLen: int = Field(..., ge=1)
-    queryFrom: int = Field(..., ge=1)
-    queryTo: int = Field(..., ge=1)
-    hitFrom: int = Field(..., ge=1)
-    hitTo: int = Field(..., ge=1)
+    queryFrom: int = Field(
+        ...,
+        description='BLAST XML Hsp_query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated).',
+        ge=1,
+    )
+    queryTo: int = Field(
+        ..., description='BLAST XML Hsp_query-to. See queryFrom.', ge=1
+    )
+    hitFrom: int = Field(
+        ...,
+        description='BLAST XML Hsp_hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame.',
+        ge=1,
+    )
+    hitTo: int = Field(..., description='BLAST XML Hsp_hit-to. See hitFrom.', ge=1)
     qseq: str
     hseq: str
     midline: str
+    queryFrame: int = Field(
+        ...,
+        description='BLAST XML Hsp_query-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand.',
+        ge=-3,
+        le=3,
+    )
+    hitFrame: int = Field(
+        ...,
+        description='BLAST XML Hsp_hit-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand.',
+        ge=-3,
+        le=3,
+    )
 
 
 class Identifier(RootModel[str]):

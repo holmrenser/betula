@@ -668,8 +668,13 @@ pub struct Hsp {
     #[serde(rename = "bitScore")]
     pub bit_score: f64,
     pub evalue: f64,
+    #[doc = "BLAST XML Hsp_hit-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand."]
+    #[serde(rename = "hitFrame")]
+    pub hit_frame: i64,
+    #[doc = "BLAST XML Hsp_hit-from: 1-based, inclusive, in subject residues (nucleotides for a nucleotide subject, also when translated). Greater than hitTo for a blastn minus-strand hit; translated searches keep from <= to and give the strand in the frame."]
     #[serde(rename = "hitFrom")]
     pub hit_from: ::std::num::NonZeroU64,
+    #[doc = "BLAST XML Hsp_hit-to. See hitFrom."]
     #[serde(rename = "hitTo")]
     pub hit_to: ::std::num::NonZeroU64,
     pub hseq: ::std::string::String,
@@ -677,8 +682,13 @@ pub struct Hsp {
     pub midline: ::std::string::String,
     pub num: ::std::num::NonZeroU64,
     pub qseq: ::std::string::String,
+    #[doc = "BLAST XML Hsp_query-frame: 0 for protein, 1 or -1 for the blastn strand, 1 to 3 or -1 to -3 for a translated reading frame. For translated searches this is the only record of the strand."]
+    #[serde(rename = "queryFrame")]
+    pub query_frame: i64,
+    #[doc = "BLAST XML Hsp_query-from: 1-based, inclusive, in query residues (nucleotides for a nucleotide query, also when translated)."]
     #[serde(rename = "queryFrom")]
     pub query_from: ::std::num::NonZeroU64,
+    #[doc = "BLAST XML Hsp_query-to. See queryFrom."]
     #[serde(rename = "queryTo")]
     pub query_to: ::std::num::NonZeroU64,
     pub score: f64,

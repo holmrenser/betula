@@ -29,6 +29,24 @@ site or a cut site): every interval covers at least one base. GFF3 writes such a
 as a one-base feature, so copying them changes their meaning. None of the current consumers need
 zero-length intervals; supporting them would be a schema change.
 
+## BLAST coordinates
+
+`blast-result` copies coordinates and frames from BLAST's XML output (`-outfmt 5`) for every program
+(blastn, blastp, blastx, tblastn, tblastx). They are 1-based and inclusive, in nucleotides for a
+nucleotide sequence (also when translated) and amino acids for a protein. The `start <= end` rule
+does not apply. Checked against BLAST+ 2.16.0:
+
+| Program | Minus strand |
+|---|---|
+| blastn | `hitFrom > hitTo`, and `hitFrame: -1` |
+| blastx, tblastx (query) | `queryFrom <= queryTo`; `queryFrame` is negative |
+| tblastn, tblastx (subject) | `hitFrom <= hitTo`; `hitFrame` is negative |
+| blastp | no strand; both frames are 0 |
+
+Both frames are required: for translated searches they are the only record of the strand. Tabular output (`-outfmt 6`) differs: it swaps from and to on the minus strand for
+translated searches too. When converting from it, sort each translated pair and keep the frames (request the
+`qframe` and `sframe` columns); its frames for blastp are 1, so write 0.
+
 ## Absent values
 
 No betula schema allows `null`. Leave an optional field out instead.
