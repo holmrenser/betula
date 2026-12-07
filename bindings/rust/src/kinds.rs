@@ -3,6 +3,7 @@
 impl_kinds! {
     Alignment,
     Annotation,
+    AnnotationCollection,
     BlastParameters,
     BlastResult,
     BlastStatistics,

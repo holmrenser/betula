@@ -29,7 +29,7 @@
       "strand": "+",
       "phase": ".",
       "attributes": {
-        "parent": [
+        "Parent": [
           "gene:MtrunA17Chr1g0184451"
         ]
       },
@@ -45,7 +45,7 @@
           "strand": "+",
           "phase": ".",
           "attributes": {
-            "parent": [
+            "Parent": [
               "mRNA:MtrunA17Chr1g0184451.1"
             ]
           },
@@ -62,7 +62,7 @@
           "strand": "+",
           "phase": 0,
           "attributes": {
-            "parent": [
+            "Parent": [
               "mRNA:MtrunA17Chr1g0184451.1"
             ]
           },

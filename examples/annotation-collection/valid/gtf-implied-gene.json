@@ -1,0 +1,88 @@
+{
+  "features": [
+    {
+      "ID": "g1",
+      "seqid": "ctg123",
+      "source": ".",
+      "interval_type": "gene",
+      "start": 100,
+      "end": 400,
+      "score": ".",
+      "strand": "?",
+      "phase": ".",
+      "attributes": {
+        "gene_id": [
+          "g1"
+        ]
+      },
+      "implied": true,
+      "children": [
+        {
+          "ID": "g1",
+          "seqid": "ctg123",
+          "source": ".",
+          "interval_type": "transcript",
+          "start": 100,
+          "end": 400,
+          "score": ".",
+          "strand": "+",
+          "phase": ".",
+          "attributes": {
+            "gene_id": [
+              "g1"
+            ],
+            "transcript_id": [
+              "g1"
+            ]
+          },
+          "children": [
+            {
+              "seqid": "ctg123",
+              "source": ".",
+              "interval_type": "exon",
+              "start": 100,
+              "end": 200,
+              "score": ".",
+              "strand": "+",
+              "phase": ".",
+              "attributes": {
+                "gene_id": [
+                  "g1"
+                ],
+                "transcript_id": [
+                  "g1"
+                ],
+                "exon_number": [
+                  "1"
+                ]
+              },
+              "children": []
+            },
+            {
+              "seqid": "ctg123",
+              "source": ".",
+              "interval_type": "exon",
+              "start": 300,
+              "end": 400,
+              "score": ".",
+              "strand": "+",
+              "phase": ".",
+              "attributes": {
+                "gene_id": [
+                  "g1"
+                ],
+                "transcript_id": [
+                  "g1"
+                ],
+                "exon_number": [
+                  "2"
+                ]
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
