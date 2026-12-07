@@ -25,7 +25,7 @@ pub mod types;
 const BUNDLE: &str = include_str!("../schema/betula.bundle.schema.json");
 
 /// GFF3 strand (column 7). Hand-written because typify can't derive variant
-/// names from `+`/`-`/`.`; generated types refer to it as `betula_schema::Strand`.
+/// names from `+`/`-`/`.`/`?`; generated types refer to it as `betula_schema::Strand`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Strand {
     #[serde(rename = "+")]
@@ -34,6 +34,9 @@ pub enum Strand {
     Reverse,
     #[serde(rename = ".")]
     Unstranded,
+    /// Stranded, but the strand is unknown.
+    #[serde(rename = "?")]
+    Unknown,
 }
 
 /// A betula schema kind: a generated type paired with the schema it must satisfy.
@@ -88,9 +91,17 @@ impl From<serde_json::Error> for Error {
     }
 }
 
-/// `start <= end` on Annotation and Location, which JSON Schema can't express.
+/// `start <= end` on Annotation (also in an AnnotationCollection) and Location, which JSON Schema can't express.
 /// Runs after the schema check, so `value` is already known to be well-formed.
 fn interval_errors(kind: &str, value: &Value, path: &str, errors: &mut Vec<String>) {
+    if kind == "AnnotationCollection" {
+        if let Some(features) = value["features"].as_array() {
+            for (i, feature) in features.iter().enumerate() {
+                interval_errors("Annotation", feature, &format!("{path}/features/{i}"), errors);
+            }
+        }
+        return;
+    }
     if kind != "Annotation" && kind != "Location" {
         return;
     }
