@@ -25,9 +25,10 @@ The release workflow then:
 
 ## One-time setup
 
-This is done: 0.6.0 was the first release, and trusted publishing is configured on all three
-registries. It's kept here for reference, e.g. if the repository or workflow file is renamed, which
-breaks the trust relationship.
+This is done, and kept here for reference. Trusted publishing on PyPI and crates.io was first used
+for 0.6.0. npm's was not: 0.6.0 was published to npm by hand, so the workflow skipped it. It was
+first used for 0.7.0, whose npm job failed with a 404 until the trusted publisher was added on
+npmjs.com. Renaming the repository or workflow file breaks the trust relationship on every registry.
 
 The workflow uses trusted publishing: each registry trusts this repository's `release.yml` and
 issues a short-lived token per run, so no registry secrets are stored in GitHub. Each registry
