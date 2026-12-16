@@ -77,8 +77,33 @@ values are strings or lists of strings:
 - `alignment`: on the wrapped form. A bare array has nowhere to put it, so wrap it.
 - `tree`: on every node.
 - `annotation`: use `attributes` (GFF3 column 9), on every node.
+- `annotation-collection`: on the top-level object.
 
 Keys that turn out to be common can become fields of the schema.
+
+## Annotations
+
+`annotation` and `annotation-collection` hold GFF3 and GTF files so that they can be written back
+unchanged.
+
+- **One node per line.** A feature split over several lines (such as a CDS) is several nodes with the
+  same `ID`. A line without an ID has no `ID` field; only lines with children need one.
+- **Nesting gives the links.** A node is linked to the node it is nested in. A line with several
+  parents (`Parent=a,b`) appears once, nested under the first of them that is present; the others
+  are named in `attributes.Parent` only, and link to every node with that `ID`. Nodes whose parents
+  are all absent are top-level `features`.
+- **Equal IDs.** Nesting keeps links unambiguous where names aren't: in GTF, a gene and a transcript
+  can both be `g1`, and the exons nested under the transcript belong to the transcript.
+- **Attributes** use their exact GFF3 names. `attributes.Parent` lists all parent IDs, as in GFF3.
+  `ID` is a field; `attributes.ID` appears only for a line with several ID values, and then lists all
+  of them. GTF attributes such as `gene_id` stay in `attributes`.
+- **Comments.** `headers` are the lines before the first feature, `comments` on a node the lines
+  directly before it, and `trailing_comments` the lines after the last feature. All keep their
+  leading `#`.
+- **Implied features.** A feature that a file implies without writing it, such as a GTF gene known
+  only from the `gene_id` of its exons, has `implied: true`. Writers of the source format skip it.
+- **Order.** `features` and every `children` list are in file order. A file whose lines aren't
+  ordered parent-first comes back in nesting order.
 
 (conformance)=
 ## Conformance
@@ -89,7 +114,7 @@ language, you must also implement the rules.
 
 | Schemas | Rule |
 |---|---|
-| `annotation` (every node, including `children`), `core/location` | `start <= end` |
+| `annotation` (every node, including `children`), `annotation-collection` (every feature), `core/location` | `start <= end` |
 | `blast-result` (every HSP) | the [strand fields](#blast-coordinates) its `program` requires are present, and required frames are not 0 |
 
 To test an implementation, run the fixtures in `examples/<name>/`:

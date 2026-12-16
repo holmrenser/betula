@@ -1,0 +1,12 @@
+{
+  "seqid": "ctg123",
+  "source": ".",
+  "interval_type": "exon",
+  "start": 1,
+  "end": 10,
+  "score": ".",
+  "strand": "?",
+  "phase": ".",
+  "attributes": {},
+  "children": []
+}

@@ -2,14 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.wur.nl/betula/annotation/0.7.0/schema.json",
   "title": "Annotation",
-  "description": "A GFF3-derived sequence feature (gene model) node. Shared verbatim between picea (SequenceInterval) and react-bio-viz (SequenceInterval). seqid/start/end/strand stay flat rather than nesting under core/Location, to match the real current wire shape exactly.",
+  "description": "A GFF3-derived sequence feature (gene model) node: one line of a GFF3 or GTF file, with the lines below it nested as children. Shared between picea (SequenceInterval) and react-bio-viz (SequenceInterval). seqid/start/end/strand stay flat rather than nesting under core/Location, to match the real current wire shape exactly. A whole file is an AnnotationCollection.",
   "type": "object",
   "properties": {
     "type": {
       "const": "annotation",
       "description": "Wire-format object-kind discriminator (see betula's versioning policy). Optional. Distinct from 'interval_type': 'type' says this is a betula Annotation object, 'interval_type' says which GFF3 feature kind it is."
     },
-    "ID": { "$ref": "https://schemas.wur.nl/betula/core/identifier/0.7.0/schema.json" },
+    "ID": {
+      "$ref": "https://schemas.wur.nl/betula/core/identifier/0.7.0/schema.json",
+      "description": "The first value of the GFF3 ID attribute. The lines of a feature split over several lines (such as a CDS) share it. Absent for a line without an ID, such as most exons; a line with children must have one."
+    },
     "seqid": {
       "$ref": "https://schemas.wur.nl/betula/core/identifier/0.7.0/schema.json",
       "description": "GFF3 column 1: the reference sequence this feature is on."
@@ -39,20 +42,32 @@
     },
     "strand": {
       "type": "string",
-      "enum": ["+", "-", "."],
-      "description": "GFF3 column 7."
+      "enum": ["+", "-", ".", "?"],
+      "description": "GFF3 column 7. '?' means the feature is stranded, but the strand is unknown."
     },
     "phase": {
       "description": "GFF3 column 8 (CDS reading-frame phase). '.' is the GFF3 convention for 'not applicable'.",
       "oneOf": [{ "enum": [0, 1, 2] }, { "const": "." }]
     },
-    "attributes": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.7.0/schema.json" },
+    "attributes": {
+      "$ref": "https://schemas.wur.nl/betula/core/metadata/0.7.0/schema.json",
+      "description": "GFF3 column 9, with exact (case-sensitive) names. 'Parent' lists the IDs of all parents, as in GFF3. 'ID' is present only when the line has several ID values, and then lists all of them."
+    },
+    "comments": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Comment and directive lines (such as '###'), with their leading '#', that came directly before this line in the source file."
+    },
+    "implied": {
+      "type": "boolean",
+      "description": "True for a feature that is not a line in the source file but follows from it, such as a GTF gene known only from the gene_id of its exons. Writers of the source format leave it out. Absent means false."
+    },
     "children": {
       "type": "array",
       "items": { "$ref": "#" },
-      "description": "Nested features, e.g. mRNA under gene, exon/CDS under mRNA."
+      "description": "Nested features, e.g. mRNA under gene, exon/CDS under mRNA, in source-file order. Every line appears once: a line with several parents is nested under the first one in 'Parent' that is present, and the others are named in 'Parent' only."
     }
   },
-  "required": ["ID", "seqid", "source", "interval_type", "start", "end", "score", "strand", "phase", "attributes", "children"],
+  "required": ["seqid", "source", "interval_type", "start", "end", "score", "strand", "phase", "attributes", "children"],
   "additionalProperties": false
 }

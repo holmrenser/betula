@@ -31,10 +31,14 @@ function validatorFor(kind: Kind): ValidateFunction {
 }
 
 /**
- * `start <= end` on Annotation and Location, which JSON Schema can't express.
+ * `start <= end` on Annotation (also in an AnnotationCollection) and Location, which JSON Schema can't express.
  * Runs after the schema check, so `data` is already known to be well-formed.
  */
 function intervalErrors(kind: Kind, data: unknown, path = ""): ErrorObject[] {
+  if (kind === "AnnotationCollection") {
+    const { features } = data as { features: unknown[] };
+    return features.flatMap((feature, i) => intervalErrors("Annotation", feature, `${path}/features/${i}`));
+  }
   if (kind !== "Annotation" && kind !== "Location") return [];
   const node = data as { start: number; end: number; children?: unknown[] };
   const errors: ErrorObject[] = [];

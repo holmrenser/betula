@@ -20,17 +20,25 @@ impl ::std::convert::From<UnwrappedAlignment> for Alignment {
         Self::UnwrappedAlignment(value)
     }
 }
-#[doc = "A GFF3-derived sequence feature (gene model) node. Shared verbatim between picea (SequenceInterval) and react-bio-viz (SequenceInterval). seqid/start/end/strand stay flat rather than nesting under core/Location, to match the real current wire shape exactly."]
+#[doc = "A GFF3-derived sequence feature (gene model) node: one line of a GFF3 or GTF file, with the lines below it nested as children. Shared between picea (SequenceInterval) and react-bio-viz (SequenceInterval). seqid/start/end/strand stay flat rather than nesting under core/Location, to match the real current wire shape exactly. A whole file is an AnnotationCollection."]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Annotation {
+    #[doc = "GFF3 column 9, with exact (case-sensitive) names. 'Parent' lists the IDs of all parents, as in GFF3. 'ID' is present only when the line has several ID values, and then lists all of them."]
     pub attributes: Metadata,
-    #[doc = "Nested features, e.g. mRNA under gene, exon/CDS under mRNA."]
+    #[doc = "Nested features, e.g. mRNA under gene, exon/CDS under mRNA, in source-file order. Every line appears once: a line with several parents is nested under the first one in 'Parent' that is present, and the others are named in 'Parent' only."]
     pub children: ::std::vec::Vec<Annotation>,
+    #[doc = "Comment and directive lines (such as '###'), with their leading '#', that came directly before this line in the source file."]
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub comments: ::std::vec::Vec<::std::string::String>,
     #[doc = "GFF3 column 5: 1-based inclusive end."]
     pub end: ::std::num::NonZeroU64,
-    #[serde(rename = "ID")]
-    pub id: Identifier,
+    #[doc = "The first value of the GFF3 ID attribute. The lines of a feature split over several lines (such as a CDS) share it. Absent for a line without an ID, such as most exons; a line with children must have one."]
+    #[serde(rename = "ID", skip_serializing_if = "::std::option::Option::is_none")]
+    pub id: ::std::option::Option<Identifier>,
+    #[doc = "True for a feature that is not a line in the source file but follows from it, such as a GTF gene known only from the gene_id of its exons. Writers of the source format leave it out. Absent means false."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub implied: ::std::option::Option<bool>,
     #[doc = "GFF3 column 3 (feature type), e.g. 'gene', 'mRNA', 'exon', 'CDS'."]
     pub interval_type: AnnotationIntervalType,
     #[doc = "GFF3 column 8 (CDS reading-frame phase). '.' is the GFF3 convention for 'not applicable'."]
@@ -43,7 +51,7 @@ pub struct Annotation {
     pub source: ::std::string::String,
     #[doc = "GFF3 column 4: 1-based inclusive start."]
     pub start: ::std::num::NonZeroU64,
-    #[doc = "GFF3 column 7."]
+    #[doc = "GFF3 column 7. '?' means the feature is stranded, but the strand is unknown."]
     pub strand: ::betula_schema::Strand,
     #[doc = "Wire-format object-kind discriminator (see betula's versioning policy). Optional. Distinct from 'interval_type': 'type' says this is a betula Annotation object, 'interval_type' says which GFF3 feature kind it is."]
     #[serde(
@@ -51,6 +59,74 @@ pub struct Annotation {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub type_: ::std::option::Option<AnnotationType>,
+}
+#[doc = "All features of a GFF3 or GTF file, as Annotation trees, with the file's header and comment lines, so that the file can be written back unchanged."]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct AnnotationCollection {
+    #[doc = "Features without a parent in the collection, in source-file order, each with its descendants nested as children."]
+    pub features: ::std::vec::Vec<Annotation>,
+    #[doc = "Comment and directive lines before the first feature line, with their leading '#', such as '##gff-version 3'."]
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub headers: ::std::vec::Vec<::std::string::String>,
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub metadata: ::std::option::Option<Metadata>,
+    #[doc = "Comment and directive lines after the last feature line."]
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub trailing_comments: ::std::vec::Vec<::std::string::String>,
+    #[doc = "Wire-format object-kind discriminator (see betula's versioning policy). Optional."]
+    #[serde(
+        rename = "type",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub type_: ::std::option::Option<AnnotationCollectionType>,
+}
+#[doc = "Wire-format object-kind discriminator (see betula's versioning policy). Optional."]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum AnnotationCollectionType {
+    #[serde(rename = "annotation-collection")]
+    AnnotationCollection,
+}
+impl ::std::fmt::Display for AnnotationCollectionType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::AnnotationCollection => f.write_str("annotation-collection"),
+        }
+    }
+}
+impl ::std::str::FromStr for AnnotationCollectionType {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "annotation-collection" => Ok(Self::AnnotationCollection),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for AnnotationCollectionType {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for AnnotationCollectionType {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
 }
 #[doc = "GFF3 column 3 (feature type), e.g. 'gene', 'mRNA', 'exon', 'CDS'."]
 #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

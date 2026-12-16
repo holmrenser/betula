@@ -157,7 +157,7 @@ class Location(BaseModel):
     seqid: Identifier
     start: int = Field(..., ge=1)
     end: int = Field(..., ge=1)
-    strand: Literal['+', '-', '.']
+    strand: Literal['+', '-', '.', '?']
 
 
 class Metadata(RootModel[dict[str, str | list[str]]]):
@@ -276,7 +276,7 @@ class UntypedSequence(BaseModel):
 
 class Annotation(BaseModel):
     """
-    A GFF3-derived sequence feature (gene model) node. Shared verbatim between picea (SequenceInterval) and react-bio-viz (SequenceInterval). seqid/start/end/strand stay flat rather than nesting under core/Location, to match the real current wire shape exactly.
+    A GFF3-derived sequence feature (gene model) node: one line of a GFF3 or GTF file, with the lines below it nested as children. Shared between picea (SequenceInterval) and react-bio-viz (SequenceInterval). seqid/start/end/strand stay flat rather than nesting under core/Location, to match the real current wire shape exactly. A whole file is an AnnotationCollection.
     """
 
     model_config = ConfigDict(
@@ -286,7 +286,10 @@ class Annotation(BaseModel):
         None,
         description="Wire-format object-kind discriminator (see betula's versioning policy). Optional. Distinct from 'interval_type': 'type' says this is a betula Annotation object, 'interval_type' says which GFF3 feature kind it is.",
     )
-    ID: Identifier
+    ID: Identifier | None = Field(
+        None,
+        description='The first value of the GFF3 ID attribute. The lines of a feature split over several lines (such as a CDS) share it. Absent for a line without an ID, such as most exons; a line with children must have one.',
+    )
     seqid: Identifier = Field(
         ..., description='GFF3 column 1: the reference sequence this feature is on.'
     )
@@ -301,15 +304,56 @@ class Annotation(BaseModel):
     score: float | Literal['.'] = Field(
         ..., description="GFF3 column 6. '.' is the GFF3 convention for 'no score'."
     )
-    strand: Literal['+', '-', '.'] = Field(..., description='GFF3 column 7.')
+    strand: Literal['+', '-', '.', '?'] = Field(
+        ...,
+        description="GFF3 column 7. '?' means the feature is stranded, but the strand is unknown.",
+    )
     phase: Literal[0, 1, 2] | Literal['.'] = Field(
         ...,
         description="GFF3 column 8 (CDS reading-frame phase). '.' is the GFF3 convention for 'not applicable'.",
     )
-    attributes: Metadata
-    children: list[Annotation] = Field(
-        ..., description='Nested features, e.g. mRNA under gene, exon/CDS under mRNA.'
+    attributes: Metadata = Field(
+        ...,
+        description="GFF3 column 9, with exact (case-sensitive) names. 'Parent' lists the IDs of all parents, as in GFF3. 'ID' is present only when the line has several ID values, and then lists all of them.",
     )
+    comments: list[str] | None = Field(
+        None,
+        description="Comment and directive lines (such as '###'), with their leading '#', that came directly before this line in the source file.",
+    )
+    implied: bool | None = Field(
+        None,
+        description='True for a feature that is not a line in the source file but follows from it, such as a GTF gene known only from the gene_id of its exons. Writers of the source format leave it out. Absent means false.',
+    )
+    children: list[Annotation] = Field(
+        ...,
+        description="Nested features, e.g. mRNA under gene, exon/CDS under mRNA, in source-file order. Every line appears once: a line with several parents is nested under the first one in 'Parent' that is present, and the others are named in 'Parent' only.",
+    )
+
+
+class AnnotationCollection(BaseModel):
+    """
+    All features of a GFF3 or GTF file, as Annotation trees, with the file's header and comment lines, so that the file can be written back unchanged.
+    """
+
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    type: Literal['annotation-collection'] | None = Field(
+        None,
+        description="Wire-format object-kind discriminator (see betula's versioning policy). Optional.",
+    )
+    headers: list[str] | None = Field(
+        None,
+        description="Comment and directive lines before the first feature line, with their leading '#', such as '##gff-version 3'.",
+    )
+    features: list[Annotation] = Field(
+        ...,
+        description='Features without a parent in the collection, in source-file order, each with its descendants nested as children.',
+    )
+    trailing_comments: list[str] | None = Field(
+        None, description='Comment and directive lines after the last feature line.'
+    )
+    metadata: Metadata | None = None
 
 
 class DistanceMatrix(BaseModel):

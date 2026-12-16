@@ -1,0 +1,171 @@
+{
+  "type": "annotation-collection",
+  "headers": [
+    "##gff-version 3.1.26",
+    "##sequence-region ctg123 1 1497228"
+  ],
+  "features": [
+    {
+      "ID": "gene00001",
+      "seqid": "ctg123",
+      "source": ".",
+      "interval_type": "gene",
+      "start": 1000,
+      "end": 9000,
+      "score": ".",
+      "strand": "+",
+      "phase": ".",
+      "attributes": {
+        "Name": [
+          "EDEN"
+        ]
+      },
+      "children": [
+        {
+          "ID": "mRNA00001",
+          "seqid": "ctg123",
+          "source": ".",
+          "interval_type": "mRNA",
+          "start": 1050,
+          "end": 9000,
+          "score": ".",
+          "strand": "+",
+          "phase": ".",
+          "attributes": {
+            "Parent": [
+              "gene00001"
+            ]
+          },
+          "children": [
+            {
+              "seqid": "ctg123",
+              "source": ".",
+              "interval_type": "exon",
+              "start": 1300,
+              "end": 1500,
+              "score": ".",
+              "strand": "+",
+              "phase": ".",
+              "attributes": {
+                "Parent": [
+                  "mRNA00001",
+                  "mRNA00002"
+                ]
+              },
+              "children": []
+            },
+            {
+              "seqid": "ctg123",
+              "source": ".",
+              "interval_type": "exon",
+              "start": 3000,
+              "end": 3902,
+              "score": ".",
+              "strand": "+",
+              "phase": ".",
+              "attributes": {
+                "Parent": [
+                  "mRNA00001"
+                ]
+              },
+              "children": []
+            },
+            {
+              "ID": "cds00001",
+              "seqid": "ctg123",
+              "source": ".",
+              "interval_type": "CDS",
+              "start": 1201,
+              "end": 1500,
+              "score": ".",
+              "strand": "+",
+              "phase": 0,
+              "attributes": {
+                "Parent": [
+                  "mRNA00001"
+                ]
+              },
+              "children": []
+            },
+            {
+              "ID": "cds00001",
+              "seqid": "ctg123",
+              "source": ".",
+              "interval_type": "CDS",
+              "start": 3000,
+              "end": 3902,
+              "score": ".",
+              "strand": "+",
+              "phase": 0,
+              "attributes": {
+                "Parent": [
+                  "mRNA00001"
+                ]
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "ID": "mRNA00002",
+          "seqid": "ctg123",
+          "source": ".",
+          "interval_type": "mRNA",
+          "start": 1050,
+          "end": 9000,
+          "score": ".",
+          "strand": "+",
+          "phase": ".",
+          "attributes": {
+            "Parent": [
+              "gene00001"
+            ]
+          },
+          "comments": [
+            "# second isoform"
+          ],
+          "children": [
+            {
+              "seqid": "ctg123",
+              "source": ".",
+              "interval_type": "exon",
+              "start": 5000,
+              "end": 5500,
+              "score": ".",
+              "strand": "+",
+              "phase": ".",
+              "attributes": {
+                "Parent": [
+                  "mRNA00002"
+                ]
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seqid": "ctg123",
+      "source": ".",
+      "interval_type": "repeat_region",
+      "start": 9500,
+      "end": 9800,
+      "score": ".",
+      "strand": "+",
+      "phase": ".",
+      "attributes": {
+        "Note": [
+          "no ID, no parent"
+        ]
+      },
+      "comments": [
+        "###"
+      ],
+      "children": []
+    }
+  ],
+  "trailing_comments": [
+    "###"
+  ]
+}

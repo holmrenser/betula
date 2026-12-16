@@ -55,6 +55,10 @@ export type UnwrappedAlignment = [Sequence, ...(Sequence)[]]
  * A short, stable identifier/label string: a sequence identifier, a GFF3 feature ID, a BLAST accession, etc.
  */
 export type Identifier1 = string
+/**
+ * A short, stable identifier/label string: a sequence identifier, a GFF3 feature ID, a BLAST accession, etc.
+ */
+export type Identifier2 = string
 
 /**
  * This interface was referenced by `Betula`'s JSON-Schema
@@ -122,7 +126,7 @@ sequence: string
 metadata?: Metadata
 }
 /**
- * A GFF3-derived sequence feature (gene model) node. Shared verbatim between picea (SequenceInterval) and react-bio-viz (SequenceInterval). seqid/start/end/strand stay flat rather than nesting under core/Location, to match the real current wire shape exactly.
+ * A GFF3-derived sequence feature (gene model) node: one line of a GFF3 or GTF file, with the lines below it nested as children. Shared between picea (SequenceInterval) and react-bio-viz (SequenceInterval). seqid/start/end/strand stay flat rather than nesting under core/Location, to match the real current wire shape exactly. A whole file is an AnnotationCollection.
  * 
  * This interface was referenced by `Betula`'s JSON-Schema
  * via the `definition` "Annotation".
@@ -132,8 +136,8 @@ export interface Annotation {
  * Wire-format object-kind discriminator (see betula's versioning policy). Optional. Distinct from 'interval_type': 'type' says this is a betula Annotation object, 'interval_type' says which GFF3 feature kind it is.
  */
 type?: "annotation"
-ID: Identifier
-seqid: Identifier1
+ID?: Identifier1
+seqid: Identifier2
 /**
  * GFF3 column 2.
  */
@@ -155,18 +159,57 @@ end: number
  */
 score: (number | ".")
 /**
- * GFF3 column 7.
+ * GFF3 column 7. '?' means the feature is stranded, but the strand is unknown.
  */
-strand: ("+" | "-" | ".")
+strand: ("+" | "-" | "." | "?")
 /**
  * GFF3 column 8 (CDS reading-frame phase). '.' is the GFF3 convention for 'not applicable'.
  */
 phase: ((0 | 1 | 2) | ".")
-attributes: Metadata
+attributes: Metadata1
 /**
- * Nested features, e.g. mRNA under gene, exon/CDS under mRNA.
+ * Comment and directive lines (such as '###'), with their leading '#', that came directly before this line in the source file.
+ */
+comments?: string[]
+/**
+ * True for a feature that is not a line in the source file but follows from it, such as a GTF gene known only from the gene_id of its exons. Writers of the source format leave it out. Absent means false.
+ */
+implied?: boolean
+/**
+ * Nested features, e.g. mRNA under gene, exon/CDS under mRNA, in source-file order. Every line appears once: a line with several parents is nested under the first one in 'Parent' that is present, and the others are named in 'Parent' only.
  */
 children: Annotation[]
+}
+/**
+ * Free-form key/value metadata, GFF3-attribute-style: each value is a single string, or a list of strings for multi-valued tags.
+ */
+export interface Metadata1 {
+[k: string]: string | string[]
+}
+/**
+ * All features of a GFF3 or GTF file, as Annotation trees, with the file's header and comment lines, so that the file can be written back unchanged.
+ * 
+ * This interface was referenced by `Betula`'s JSON-Schema
+ * via the `definition` "AnnotationCollection".
+ */
+export interface AnnotationCollection {
+/**
+ * Wire-format object-kind discriminator (see betula's versioning policy). Optional.
+ */
+type?: "annotation-collection"
+/**
+ * Comment and directive lines before the first feature line, with their leading '#', such as '##gff-version 3'.
+ */
+headers?: string[]
+/**
+ * Features without a parent in the collection, in source-file order, each with its descendants nested as children.
+ */
+features: Annotation[]
+/**
+ * Comment and directive lines after the last feature line.
+ */
+trailing_comments?: string[]
+metadata?: Metadata
 }
 /**
  * XML2 Parameters, with keys in camelCase. Which are present depends on the program.
@@ -403,7 +446,7 @@ export interface Location {
 seqid: Identifier
 start: number
 end: number
-strand: ("+" | "-" | ".")
+strand: ("+" | "-" | "." | "?")
 }
 /**
  * A pointer to a Sequence by identifier, without embedding the sequence itself. Not yet consumed by another betula schema (every current producer embeds full Sequence objects, e.g. in alignment); this exists as the reusable primitive for when a by-reference link is needed, e.g. a hit record pointing at a locally-known query sequence instead of repeating it.
@@ -448,6 +491,7 @@ metadata?: Metadata
 export interface BetulaTypes {
   Alignment: Alignment;
   Annotation: Annotation;
+  AnnotationCollection: AnnotationCollection;
   BlastParameters: BlastParameters;
   BlastResult: BlastResult;
   BlastStatistics: BlastStatistics;

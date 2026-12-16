@@ -18,6 +18,7 @@ from pydantic_core import InitErrorDetails, PydanticCustomError
 from betula_schema.models import (
     Alignment,
     Annotation,
+    AnnotationCollection,
     BlastParameters,
     BlastResult,
     BlastStatistics,
@@ -61,7 +62,8 @@ def _check(model: M) -> M:
 
     - No explicit nulls: no betula schema allows `null`, but an optional field is
       generated as `X | None`, which accepts it.
-    - `start <= end` on Annotation and Location, which JSON Schema can't express.
+    - `start <= end` on Annotation (also in an AnnotationCollection) and Location, which JSON Schema can't
+      express.
     - BlastResult HSPs have the strand or (non-zero) frame fields their program requires.
     """
     errors: list[InitErrorDetails] = []
@@ -149,6 +151,7 @@ def dump_json(model: BaseModel) -> str:
 __all__ = [
     "Alignment",
     "Annotation",
+    "AnnotationCollection",
     "BlastParameters",
     "BlastResult",
     "BlastStatistics",

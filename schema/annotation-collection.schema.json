@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.wur.nl/betula/annotation-collection/0.7.0/schema.json",
+  "title": "AnnotationCollection",
+  "description": "All features of a GFF3 or GTF file, as Annotation trees, with the file's header and comment lines, so that the file can be written back unchanged.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "annotation-collection",
+      "description": "Wire-format object-kind discriminator (see betula's versioning policy). Optional."
+    },
+    "headers": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Comment and directive lines before the first feature line, with their leading '#', such as '##gff-version 3'."
+    },
+    "features": {
+      "type": "array",
+      "items": { "$ref": "https://schemas.wur.nl/betula/annotation/0.7.0/schema.json" },
+      "description": "Features without a parent in the collection, in source-file order, each with its descendants nested as children."
+    },
+    "trailing_comments": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Comment and directive lines after the last feature line."
+    },
+    "metadata": { "$ref": "https://schemas.wur.nl/betula/core/metadata/0.7.0/schema.json" }
+  },
+  "required": ["features"],
+  "additionalProperties": false
+}

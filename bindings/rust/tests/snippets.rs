@@ -8,6 +8,13 @@ mod alignment {
     }
 }
 
+mod annotation_collection {
+    include!("../examples/schemas/annotation-collection.rs");
+    pub(super) fn run() -> Result<(), Box<dyn std::error::Error>> {
+        main()
+    }
+}
+
 mod annotation {
     include!("../examples/schemas/annotation.rs");
     pub(super) fn run() -> Result<(), Box<dyn std::error::Error>> {
@@ -99,6 +106,7 @@ fn schema_snippets() {
     let examples = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
     let fixtures = [
         ("alignment.json", "alignment/valid/simple.json"),
+        ("annotation-collection.json", "annotation-collection/valid/empty.json"),
         ("annotation.json", "annotation/valid/gene-with-mrna.json"),
         ("blast-result.json", "blast-result/valid/blastn-minus-strand.json"),
         ("dna-alphabet.json", "core/dna-alphabet/valid/ambiguity-codes.json"),
@@ -116,8 +124,9 @@ fn schema_snippets() {
         std::fs::copy(examples.join(fixture), dir.join(file)).unwrap();
     }
     std::env::set_current_dir(&dir).unwrap();
-    let snippets: [(&str, fn() -> Result<(), Box<dyn std::error::Error>>); 13] = [
+    let snippets: [(&str, fn() -> Result<(), Box<dyn std::error::Error>>); 14] = [
         ("alignment", alignment::run),
+        ("annotation_collection", annotation_collection::run),
         ("annotation", annotation::run),
         ("blast_result", blast_result::run),
         ("dna_alphabet", dna_alphabet::run),

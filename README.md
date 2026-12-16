@@ -87,11 +87,15 @@ are pinned so output is reproducible.
   bootstrap value or a composite support string like IQ-TREE's `"95.3/88"`)
   so it can be round-tripped; `id` is optional since not every producer
   assigns one at parse time.
-- **`annotation`** — a GFF3-derived feature/gene-model node:
-  `{ type?, ID, seqid, source, interval_type, start, end, score, strand,
-  phase, attributes, children }`, nested (gene → mRNA → exon/CDS). Already
-  shared verbatim between picea and react-bio-viz (modulo the new optional
-  `type`).
+- **`annotation`** — a GFF3-derived feature/gene-model node, one line of a
+  GFF3 or GTF file: `{ type?, ID?, seqid, source, interval_type, start, end,
+  score, strand, phase, attributes, comments?, implied?, children }`, nested
+  (gene → mRNA → exon/CDS). Shared between picea and react-bio-viz.
+- **`annotation-collection`** — a whole GFF3 or GTF file:
+  `{ type?, headers?, features, trailing_comments?, metadata? }`, where
+  `features` are `annotation` trees. Keeps what a file needs to be written
+  back unchanged (header and comment lines, lines without an ID, features
+  that are implied rather than written); see Conventions.
 - **`alignment`** — a multiple sequence alignment: either the bare array of
   `sequence` records every current producer (react-bio-viz, acacia) emits,
   or `{ type: "alignment", sequences: [...] }` for producers that want the

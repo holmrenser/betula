@@ -3,6 +3,22 @@
 All schemas in this repository version together (see "Versioning policy"
 below); this changelog tracks the schema set as a whole.
 
+## Unreleased
+
+- New `annotation-collection` schema: a whole GFF3 or GTF file, as `{ type?, headers?, features,
+  trailing_comments?, metadata? }` with `annotation` trees as `features`, so that a file can be
+  written back unchanged. picea writes and reads it. Bindings check `start <= end` on every feature.
+- `annotation`:
+  - `ID` is optional: lines without an ID (most exons, every non-gene GTF line) have none.
+  - New optional `comments` (the comment lines before the line) and `implied` (a feature the file
+    implies without writing it, such as a GTF gene known only from its exons).
+  - Documented how nesting gives links: every line appears once, under the first parent present,
+    and `attributes.Parent` names all parents with the exact GFF3 name (fixtures used `parent`).
+- `strand` allows `?` (stranded, strand unknown), in `annotation` and `core/location`.
+  **Breaking for Rust:** `Strand` gains an `Unknown` variant, so exhaustive matches need an arm for
+  it.
+- Docs: a Conventions section on annotations.
+
 ## 0.7.0
 
 - **Breaking.** `blast-result` follows BLAST's XML2 output (`-outfmt 16`), which blastserver parses:
